@@ -1,24 +1,24 @@
-# react_lessons
+# State Map 2: External Store
 
-Base repository for EduTec React + TypeScript course exercises.
+Completed solution for the EduTec React course exercise.
 
-Each exercise should branch from `main` into:
+## Goal
 
-- `lesson-topic-XX-exercise-YY-slug`
-- `answer-topic-XX-exercise-YY-slug`
+Build a tiny global store (the core idea behind Zustand and Redux) and connect it to React with `useSyncExternalStore`.
 
-This repository provides a clean Vite + React + TypeScript baseline with:
+## Requirements
 
-- strict-enough TypeScript for React work
-- Vitest + React Testing Library
-- a minimal component structure
-- scripts for local development, build, typecheck, and tests
+- `createStore(initial)` returns `getState`, `setState` and `subscribe`
+- `setState` accepts a partial object or an updater function and merges it into the state
+- listeners are not called when the state did not change; `subscribe` returns an unsubscribe function
+- `useStore(store, selector)` is built on `useSyncExternalStore`
+- a component re-renders only when the value returned by its selector changes
 
 ## Scripts
 
-- `npm run dev` — start Vite dev server
-- `npm run build` — build production bundle
-- `npm run preview` — preview production build locally
-- `npm run typecheck` — run TypeScript checks
-- `npm run test` — run Vitest once
-- `npm run check` — run typecheck and tests
+- `npm run dev`
+- `npm run build`
+- `npm run preview`
+- `npm run typecheck`
+- `npm run test`
+- `npm run check`
