@@ -1,24 +1,31 @@
-# react_lessons
+# Zustand 2: Slices and Store Access Outside React
 
-Base repository for EduTec React + TypeScript course exercises.
+Lesson branch for the EduTec React course exercise.
 
-Each exercise should branch from `main` into:
+## Goal
 
-- `lesson-topic-XX-exercise-YY-slug`
-- `answer-topic-XX-exercise-YY-slug`
+Split one Zustand store into typed slices and use it from plain TypeScript code (an API client).
 
-This repository provides a clean Vite + React + TypeScript baseline with:
+## Requirements
 
-- strict-enough TypeScript for React work
-- Vitest + React Testing Library
-- a minimal component structure
-- scripts for local development, build, typecheck, and tests
+- `createSessionSlice` and `createCartSlice` are typed with `StateCreator<AppState, [], [], Slice>`
+- `useAppStore` combines both slices with spread
+- `logout` clears the session AND the cart (cross-slice update through `set`)
+- `authHeaders()` and `handleUnauthorized()` in `src/api/client.ts` use `useAppStore.getState()` — no hooks
+- the cart ignores duplicate product ids
+
+## Files to edit
+
+- `src/store/session-slice.ts`
+- `src/store/cart-slice.ts`
+- `src/store/app-store.ts`
+- `src/api/client.ts`
 
 ## Scripts
 
-- `npm run dev` — start Vite dev server
-- `npm run build` — build production bundle
-- `npm run preview` — preview production build locally
-- `npm run typecheck` — run TypeScript checks
-- `npm run test` — run Vitest once
-- `npm run check` — run typecheck and tests
+- `npm run dev`
+- `npm run build`
+- `npm run preview`
+- `npm run typecheck`
+- `npm run test`
+- `npm run check`
