@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { watch } from 'node:fs';
+import { readdirSync, watch } from 'node:fs';
 import process from 'node:process';
 
 const COLORS = {
@@ -11,20 +11,25 @@ const COLORS = {
   cyan: '\x1b[36m',
 };
 
-const WATCH_TARGETS = [
-  'src/App.tsx',
-  'src/main.tsx',
-  'src/styles.css',
-  'src/cartReducer.ts',
-  'src/machineReducer.ts',
-  'src/components/AsyncView.tsx',
-  'tests/unit/app.test.tsx',
-  'README.md',
-  'package.json',
-  'tsconfig.json',
-  'tsconfig.app.json',
-  'vite.config.ts',
-];
+// Watch every file under src/ and tests/ plus the project config files.
+// The list is collected on start, so it never goes stale between lessons.
+const WATCH_ROOTS = ['src', 'tests'];
+const WATCH_FILES = ['README.md', 'package.json', 'tsconfig.json', 'tsconfig.app.json', 'vite.config.ts'];
+
+function collectFiles(dir) {
+  let entries = [];
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries.flatMap((entry) => {
+    const path = `${dir}/${entry.name}`;
+    return entry.isDirectory() ? collectFiles(path) : [path];
+  });
+}
+
+const WATCH_TARGETS = [...WATCH_ROOTS.flatMap(collectFiles), ...WATCH_FILES];
 
 const NODE_RUNTIME = process.execPath;
 
