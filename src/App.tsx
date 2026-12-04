@@ -1,15 +1,19 @@
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
+import { Provider } from 'react-redux';
+
+import { makeStore } from './app/store';
+import { TodosPage } from './features/todos/todos-page';
 
 export function App(): ReactElement {
+  // One store per App instance (lazy useState initializer runs once).
+  const [store] = useState(makeStore);
+
   return (
-    <main className="app-shell">
-      <div className="hero-card">
-        <p className="eyebrow">EduTec React Bootcamp</p>
-        <h1>React + TypeScript starter</h1>
-        <p className="description">
-          This repository is the baseline for the React exercises.
-        </p>
-      </div>
-    </main>
+    <Provider store={store}>
+      <main className="page">
+        <h1>Redux Toolkit todos</h1>
+        <TodosPage />
+      </main>
+    </Provider>
   );
 }
