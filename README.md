@@ -1,24 +1,24 @@
-# react_lessons
+# Redux Toolkit 2: RTK Query Cache and Tags
 
-Base repository for EduTec React + TypeScript course exercises.
+Completed solution for the EduTec React course exercise.
 
-Each exercise should branch from `main` into:
+## Goal
 
-- `lesson-topic-XX-exercise-YY-slug`
-- `answer-topic-XX-exercise-YY-slug`
+Describe server data with RTK Query: one cached list query and two mutations that refresh it through tags.
 
-This repository provides a clean Vite + React + TypeScript baseline with:
+## Requirements
 
-- strict-enough TypeScript for React work
-- Vitest + React Testing Library
-- a minimal component structure
-- scripts for local development, build, typecheck, and tests
+- `getNotes` is a query that `providesTags: ['Note']`
+- `addNote` and `deleteNote` are mutations that call the fake server and `invalidatesTags: ['Note']`
+- the server is not called again when a second component reads the same list
+- the store already contains `notesApi.reducer` and `notesApi.middleware` — keep them
+- the fake server is in `src/server/fake-server.ts`; do not use `fetch`
 
 ## Scripts
 
-- `npm run dev` — start Vite dev server
-- `npm run build` — build production bundle
-- `npm run preview` — preview production build locally
-- `npm run typecheck` — run TypeScript checks
-- `npm run test` — run Vitest once
-- `npm run check` — run typecheck and tests
+- `npm run dev`
+- `npm run build`
+- `npm run preview`
+- `npm run typecheck`
+- `npm run test`
+- `npm run check`
