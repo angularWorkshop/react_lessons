@@ -1,15 +1,16 @@
 import type { ReactElement } from 'react';
 
+import { FilterBar } from './components/filter-bar';
+import { TaskList } from './components/task-list';
+import { TaskStats } from './components/task-stats';
+
 export function App(): ReactElement {
   return (
-    <main className="app-shell">
-      <div className="hero-card">
-        <p className="eyebrow">EduTec React Bootcamp</p>
-        <h1>React + TypeScript starter</h1>
-        <p className="description">
-          This repository is the baseline for the React exercises.
-        </p>
-      </div>
+    <main className="page">
+      <h1>Zustand tasks</h1>
+      <FilterBar />
+      <TaskStats />
+      <TaskList />
     </main>
   );
 }
