@@ -58,6 +58,8 @@ describe('Topic 30.2 — source checks', () => {
 
   it('has dark theme overrides via data-theme selector', () => {
     expect(stylesSource).toMatch(/\[data-theme=["']dark["']\]/);
+    // the dark block overrides the tokens, at least the background
+    expect(stylesSource).toMatch(/\[data-theme=["']dark["']\][^{]*\{[^}]*--color-bg:/);
   });
 
   it('hook sets data-theme attribute on documentElement', () => {
