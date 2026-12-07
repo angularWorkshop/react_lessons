@@ -26,6 +26,16 @@ describe('Topic 11.1 runtime', () => {
     expect(screen.getByText('Choose a role before submitting the form.')).toBeInTheDocument();
   });
 
+  it('validates the role when the select loses focus', () => {
+    render(<App />);
+
+    expect(screen.queryByText('Choose a role before submitting the form.')).not.toBeInTheDocument();
+
+    fireEvent.blur(screen.getByLabelText('Role'));
+
+    expect(screen.getByText('Choose a role before submitting the form.')).toBeInTheDocument();
+  });
+
   it('shows a success summary after a valid submit', () => {
     render(<App />);
 

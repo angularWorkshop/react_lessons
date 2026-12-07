@@ -72,41 +72,35 @@ export function App(): ReactElement {
     const { name, value } = event.currentTarget;
     const fieldName = name as 'name' | 'email' | 'password';
 
-    setValues((currentValues) => {
-      const nextValues = {
-        ...currentValues,
-        [fieldName]: value,
-      };
+    setValues((currentValues) => ({
+      ...currentValues,
+      [fieldName]: value,
+    }));
 
-      if (touched[fieldName]) {
-        setErrors((currentErrors) => ({
-          ...currentErrors,
-          [fieldName]: validateField(fieldName, value),
-        }));
-      }
-
-      return nextValues;
-    });
+    if (touched[fieldName]) {
+      setErrors((currentErrors) => ({
+        ...currentErrors,
+        [fieldName]: validateField(fieldName, value),
+      }));
+    }
   };
 
   const handleRoleChange = (event: ChangeEvent<HTMLSelectElement>): void => {
     const { value } = event.currentTarget;
 
-    setValues((currentValues) => {
-      const nextRole = value as Role | '';
+    const nextRole = value as Role | '';
 
-      if (touched.role) {
-        setErrors((currentErrors) => ({
-          ...currentErrors,
-          role: validateField('role', nextRole),
-        }));
-      }
+    setValues((currentValues) => ({
+      ...currentValues,
+      role: nextRole,
+    }));
 
-      return {
-        ...currentValues,
-        role: nextRole,
-      };
-    });
+    if (touched.role) {
+      setErrors((currentErrors) => ({
+        ...currentErrors,
+        role: validateField('role', nextRole),
+      }));
+    }
   };
 
   const handleInputBlur = (event: FocusEvent<HTMLInputElement>): void => {
