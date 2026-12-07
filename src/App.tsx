@@ -28,7 +28,7 @@ function formatCurrency(value: number): string {
 }
 
 export function App(): ReactElement {
-  // TODO: make the state generic: useState<CartItem[]>(...)
+  // TODO: type the cart state explicitly.
   const [cart, setCart] = useState(INITIAL_CART);
 
   const addProduct = (product: CatalogProduct): void => {
