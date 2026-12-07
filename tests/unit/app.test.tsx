@@ -1,7 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { App } from '../../src/App';
@@ -34,6 +31,28 @@ describe('Topic 7.2 runtime', () => {
     expect(screen.getByText('Ping from wss://alpha.edutec.dev')).toBeInTheDocument();
   });
 
+  it('shows repeated pings without React key warnings', () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    try {
+      render(<App />);
+
+      act(() => {
+        vi.advanceTimersByTime(3000);
+      });
+
+      const messages = within(screen.getByLabelText('Messages'));
+      expect(messages.getAllByText('Ping from wss://alpha.edutec.dev')).toHaveLength(3);
+
+      const keyWarnings = errorSpy.mock.calls
+        .map((call) => call.map(String).join(' '))
+        .filter((message) => message.includes('key'));
+      expect(keyWarnings).toEqual([]);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
   it('reconnects when the URL changes', () => {
     render(<App />);
 
@@ -46,6 +65,10 @@ describe('Topic 7.2 runtime', () => {
       'disconnect:wss://alpha.edutec.dev',
       'connect:wss://beta.edutec.dev',
     ]);
+
+    const log = within(screen.getByLabelText('Lifecycle log'));
+    expect(log.getByText('disconnect:wss://alpha.edutec.dev')).toBeInTheDocument();
+    expect(log.getByText('connect:wss://beta.edutec.dev')).toBeInTheDocument();
   });
 
   it('disconnects on unmount', () => {
@@ -54,17 +77,5 @@ describe('Topic 7.2 runtime', () => {
     unmount();
 
     expect(getSocketLifecycleEvents()).toContain('disconnect:wss://alpha.edutec.dev');
-  });
-});
-
-describe('Topic 7.2 source checks', () => {
-  const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
-
-  it('depends on selectedUrl in useEffect', () => {
-    expect(appSource).toMatch(/\}, \[selectedUrl\]\);/);
-  });
-
-  it('returns cleanup that disconnects the current socket', () => {
-    expect(appSource).toMatch(/return \(\) => \{\s*connection\.disconnect\(\);/s);
   });
 });
