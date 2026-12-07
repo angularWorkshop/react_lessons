@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import { App } from '../../src/App';
 
@@ -22,15 +22,24 @@ describe('Topic 4.2 runtime', () => {
     expect(screen.getByText('Last updated 5 minutes ago')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
   });
+
+  it('closes the modal when Close is clicked', () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(screen.queryByLabelText('Preview modal')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Release checklist' })).toBeInTheDocument();
+  });
 });
 
 describe('Topic 4.2 source checks', () => {
   const cardSource = readFileSync(resolve(process.cwd(), 'src/components/Card.tsx'), 'utf8');
   const modalSource = readFileSync(resolve(process.cwd(), 'src/components/Modal.tsx'), 'utf8');
 
-  it('types children as ReactNode and keeps footer optional', () => {
+  it('types children and the optional footer as ReactNode', () => {
     expect(cardSource).toMatch(/children:\s*ReactNode/);
-    expect(cardSource).toMatch(/footer\?:/);
+    expect(cardSource).toMatch(/footer\?:\s*ReactNode/);
   });
 
   it('types onClose as a callback and uses children in Modal', () => {
