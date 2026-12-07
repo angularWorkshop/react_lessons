@@ -26,6 +26,12 @@ interface FormComponent {
   Submit: (props: FormSubmitProps) => ReactElement;
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
+}
+
 function FormRoot({ children, onSubmit }: FormRootProps): ReactElement {
   return (
     <form className="compound-form" onSubmit={onSubmit}>
@@ -77,7 +83,7 @@ export function App(): ReactElement {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
-  const error = email.includes('@') ? null : 'Enter a valid email';
+  const error = isValidEmail(email) ? null : 'Enter a valid email';
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -93,11 +99,11 @@ export function App(): ReactElement {
           Connect fields, errors, and submit state through a typed compound form API.
         </p>
 
-        <FormRoot onSubmit={handleSubmit}>
+        <Form onSubmit={handleSubmit}>
           <Form.Field label="Email" value={email} onChange={setEmail} />
           <Form.Error error={error} />
           <Form.Submit>Create account</Form.Submit>
-        </FormRoot>
+        </Form>
 
         <p className="submission-state">Submitted: {submitted ? 'yes' : 'no'}</p>
       </section>
