@@ -6,6 +6,7 @@ export default {
       colors: {
         brand: {
           300: '#7dd3fc',
+          400: '#5ac8fa',
           500: '#38bdf8',
           600: '#0ea5e9',
         },
