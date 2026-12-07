@@ -16,7 +16,7 @@ export function UserCard({ name, role, animated = false, index = 0 }: UserCardPr
         'rounded-[28px] border border-slate-200 bg-white p-6 shadow-xl transition-colors dark:border-white/10 dark:bg-white/5',
         // TODO: when animated is true, add 'animate-fade-slide-in' class
         // TODO: when animated is true, add 'motion-reduce:animate-none' class
-        // TODO: use animation-delay based on index (e.g., style={{ animationDelay: `${index * 100}ms` }})
+        // TODO: stagger the cards: each next card (by index) starts its animation a bit later
       )}
       data-testid="user-card"
     >
