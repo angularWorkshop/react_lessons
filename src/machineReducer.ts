@@ -35,6 +35,7 @@ export function transition<S extends AsyncState>(
         case 'RESET':
           return INITIAL_STATE;
       }
+      return state;
     case 'success':
       return INITIAL_STATE;
     case 'error':
