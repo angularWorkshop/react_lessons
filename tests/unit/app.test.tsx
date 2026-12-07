@@ -16,6 +16,13 @@ function renderAt(path: string) {
 }
 
 describe('Topic 35.1 — Nested Routes & Outlet', () => {
+  it('redirects / to the dashboard', () => {
+    renderAt('/');
+
+    expect(screen.getByTestId('sidebar')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+  });
+
   it('renders dashboard index inside MainLayout with header and sidebar', () => {
     renderAt('/dashboard');
 
@@ -75,9 +82,16 @@ describe('Topic 35.1 — Nested Routes & Outlet', () => {
 });
 
 describe('Topic 35.1 — source checks', () => {
-  const mainLayoutSource = readFileSync(resolve(process.cwd(), 'src/layouts/main-layout.tsx'), 'utf8');
-  const authLayoutSource = readFileSync(resolve(process.cwd(), 'src/layouts/auth-layout.tsx'), 'utf8');
-  const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+  // comments like {/* TODO: ... <Outlet /> */} must not count
+  const readCode = (path: string): string =>
+    readFileSync(resolve(process.cwd(), path), 'utf8')
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+
+  const mainLayoutSource = readCode('src/layouts/main-layout.tsx');
+  const authLayoutSource = readCode('src/layouts/auth-layout.tsx');
+  const appSource = readCode('src/App.tsx');
 
   it('MainLayout uses Outlet from react-router-dom', () => {
     expect(mainLayoutSource).toMatch(/Outlet/);

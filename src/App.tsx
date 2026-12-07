@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { AuthLayout } from './layouts/auth-layout';
 import { MainLayout } from './layouts/main-layout';
@@ -13,6 +13,8 @@ import { NotFoundPage } from './pages/not-found';
 export function App(): ReactElement {
   return (
     <Routes>
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
       {/* Main layout with sidebar — wraps dashboard routes */}
       <Route element={<MainLayout />}>
         <Route path="/dashboard" element={<DashboardIndexPage />} />
