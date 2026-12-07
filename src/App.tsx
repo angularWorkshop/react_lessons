@@ -15,7 +15,7 @@ const INITIAL_FORM: FormState = {
 };
 
 export function App(): ReactElement {
-  // TODO: make the state generic: useState<FormState>(INITIAL_FORM)
+  // TODO: type the form state explicitly.
   const [form, setForm] = useState(INITIAL_FORM);
 
   const handleFullNameChange = (event: ChangeEvent<HTMLInputElement>): void => {
