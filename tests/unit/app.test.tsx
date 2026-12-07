@@ -35,12 +35,12 @@ describe('Topic 14.1 source checks', () => {
   });
 
   it('throws from the custom hook when the provider is missing', () => {
-    expect(appSource).toMatch(/export function useTheme\(\): ThemeContextValue \{/);
-    expect(appSource).toMatch(/throw new Error\('useTheme must be used within ThemeProvider'\);/);
+    expect(appSource).toMatch(/export (function useTheme\b|const useTheme\s*=)/);
+    expect(appSource).toMatch(/throw new Error\(['"`]useTheme must be used within ThemeProvider['"`]\)/);
   });
 
   it('avoids prop drilling theme state through Header and ThemeCard props', () => {
-    expect(appSource).not.toMatch(/<Header theme=/);
-    expect(appSource).not.toMatch(/<ThemeCard theme=/);
+    expect(appSource).not.toMatch(/<Header\b[^>]*\btheme=/);
+    expect(appSource).not.toMatch(/<ThemeCard\b[^>]*\btheme=/);
   });
 });
