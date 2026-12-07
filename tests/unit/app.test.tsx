@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+import type { ReactElement } from 'react';
+
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { App, LoggedProfileCard } from '../../src/App';
+import { App, LoggedProfileCard, withLogger } from '../../src/App';
 
 describe('Topic 17.1 runtime', () => {
   const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -48,17 +50,25 @@ describe('Topic 17.1 runtime', () => {
   it('assigns a readable displayName to the wrapped component', () => {
     expect(LoggedProfileCard.displayName).toBe('withLogger(ProfileCard)');
   });
+
+  it('falls back to displayName, then name, then Component', () => {
+    function Badge(): ReactElement {
+      return <span>badge</span>;
+    }
+    Badge.displayName = 'StatusBadge';
+
+    expect(withLogger(Badge).displayName).toBe('withLogger(StatusBadge)');
+    expect(withLogger(() => <span>anonymous</span>).displayName).toBe('withLogger(Component)');
+  });
 });
 
 describe('Topic 17.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('types the HOC through a generic signature', () => {
-    expect(appSource).toMatch(/function withLogger<P extends object>\(Component: ComponentType<P>\): ComponentType<P>/);
-  });
-
-  it('derives and assigns a displayName for the wrapped component', () => {
-    expect(appSource).toMatch(/const componentName = Component\.displayName \|\| Component\.name \|\| 'Component'/);
-    expect(appSource).toMatch(/WrappedComponent\.displayName = `withLogger\(\$\{componentName\}\)`/);
+    expect(appSource).toMatch(
+      /function withLogger<\s*P(\s+extends\s+[^>]+)?\s*>\(\s*Component:\s*ComponentType<\s*P\s*>\s*\)/,
+    );
+    expect(appSource).not.toMatch(/ComponentType<any>|props: any/);
   });
 });
