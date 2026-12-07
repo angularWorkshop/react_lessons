@@ -11,14 +11,15 @@ export function Button({
   variant,
   size,
   type = 'button',
+  className,
   ...rest
 }: ButtonProps): ReactElement {
+  const classes = ['button', `button--${variant}`, `button--${size}`, className]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <button
-      className={`button button--${variant} button--${size}`}
-      type={type}
-      {...rest}
-    >
+    <button {...rest} className={classes} type={type}>
       {label}
     </button>
   );

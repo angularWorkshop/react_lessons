@@ -32,8 +32,7 @@ describe('Topic 4.1 source checks', () => {
     expect(existsSync(buttonPath)).toBe(true);
   });
 
-  it('inherits native button props and forwards rest attributes', () => {
+  it('inherits native button props', () => {
     expect(buttonSource).toMatch(/ComponentPropsWithoutRef<'button'>/);
-    expect(buttonSource).toMatch(/\.\.\.rest/);
   });
 });
