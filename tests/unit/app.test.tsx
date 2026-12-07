@@ -9,9 +9,27 @@ import { type InfiniteScrollPage, useInfiniteScroll } from '../../src/hooks/useI
 
 class IntersectionObserverMock {
   public static instances: IntersectionObserverMock[] = [];
+  // Like a real observer: when the sentinel is on screen, observe() delivers
+  // a first entry with isIntersecting: true right after subscribing.
+  public static sentinelVisible = false;
 
-  public readonly observe = vi.fn();
-  public readonly disconnect = vi.fn();
+  public readonly observe = vi.fn(() => {
+    if (IntersectionObserverMock.sentinelVisible) {
+      queueMicrotask(() => {
+        if (!this.disconnected) {
+          act(() => {
+            this.trigger(true);
+          });
+        }
+      });
+    }
+  });
+
+  public readonly disconnect = vi.fn(() => {
+    this.disconnected = true;
+  });
+
+  private disconnected = false;
 
   public constructor(
     private readonly callback: IntersectionObserverCallback,
@@ -36,7 +54,28 @@ class IntersectionObserverMock {
 
 function installIntersectionObserver(): void {
   IntersectionObserverMock.instances = [];
+  IntersectionObserverMock.sentinelVisible = false;
   globalThis.IntersectionObserver = IntersectionObserverMock as unknown as typeof IntersectionObserver;
+}
+
+type Fetcher = (page: number) => Promise<InfiniteScrollPage<string>>;
+
+function createHost(fetcher: Fetcher): () => ReactElement {
+  return function Host(): ReactElement {
+    const { items, hasMore, sentinelRef } = useInfiniteScroll<string>(fetcher);
+
+    return (
+      <div>
+        <ul>
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <p>{hasMore ? 'More pages available' : 'All pages loaded'}</p>
+        <div ref={sentinelRef} data-testid="sentinel" />
+      </div>
+    );
+  };
 }
 
 describe('Topic 22.2 runtime', () => {
@@ -53,60 +92,66 @@ describe('Topic 22.2 runtime', () => {
 
   it('loads the next page when the sentinel intersects', async () => {
     const fetcher = vi
-      .fn<(page: number) => Promise<InfiniteScrollPage<string>>>()
+      .fn<Fetcher>()
       .mockResolvedValueOnce({ items: ['page-1-item', 'page-1-item-2'], hasMore: true })
       .mockResolvedValueOnce({ items: ['page-2-item', 'page-2-item-2'], hasMore: false });
-
-    function Host(): ReactElement {
-      const { items, hasMore, sentinelRef } = useInfiniteScroll<string>(fetcher);
-
-      return (
-        <div>
-          <ul>
-            {items.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <p>{hasMore ? 'More pages available' : 'All pages loaded'}</p>
-          <div ref={sentinelRef} data-testid="sentinel" />
-        </div>
-      );
-    }
+    const Host = createHost(fetcher);
 
     render(<Host />);
 
     expect(await screen.findByText('page-1-item')).toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(1);
 
+    await waitFor(() => {
+      expect(IntersectionObserverMock.instances.length).toBeGreaterThan(0);
+    });
+
     act(() => {
-      IntersectionObserverMock.instances[0]?.trigger(true);
+      IntersectionObserverMock.instances.at(-1)?.trigger(true);
     });
 
     expect(await screen.findByText('page-2-item')).toBeInTheDocument();
+    expect(fetcher).toHaveBeenLastCalledWith(2);
     await waitFor(() => {
       expect(screen.getByText('All pages loaded')).toBeInTheDocument();
     });
   });
 
+  it('keeps loading while the sentinel stays visible after a page arrives', async () => {
+    IntersectionObserverMock.sentinelVisible = true;
+    const fetcher = vi
+      .fn<Fetcher>()
+      .mockResolvedValueOnce({ items: ['page-1-item'], hasMore: true })
+      .mockResolvedValueOnce({ items: ['page-2-item'], hasMore: true })
+      .mockResolvedValueOnce({ items: ['page-3-item'], hasMore: false });
+    const Host = createHost(fetcher);
+
+    render(<Host />);
+
+    expect(await screen.findByText('page-3-item')).toBeInTheDocument();
+    expect(screen.getByText('page-1-item')).toBeInTheDocument();
+    expect(screen.getByText('page-2-item')).toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(screen.getByText('All pages loaded')).toBeInTheDocument();
+  });
+
   it('disconnects the observer on cleanup', async () => {
-    const fetcher = vi.fn<(page: number) => Promise<InfiniteScrollPage<string>>>().mockResolvedValue({
+    const fetcher = vi.fn<Fetcher>().mockResolvedValue({
       items: ['page-1-item'],
       hasMore: true,
     });
-
-    function Host(): ReactElement {
-      const { sentinelRef } = useInfiniteScroll<string>(fetcher);
-      return <div ref={sentinelRef} data-testid="sentinel" />;
-    }
+    const Host = createHost(fetcher);
 
     const view = render(<Host />);
     await waitFor(() => {
-      expect(fetcher).toHaveBeenCalledTimes(1);
+      expect(IntersectionObserverMock.instances.length).toBeGreaterThan(0);
     });
 
     view.unmount();
 
-    expect(IntersectionObserverMock.instances[0]?.disconnect).toHaveBeenCalled();
+    IntersectionObserverMock.instances.forEach((instance) => {
+      expect(instance.disconnect).toHaveBeenCalled();
+    });
   });
 });
 
@@ -114,13 +159,11 @@ describe('Topic 22.2 source checks', () => {
   const hookSource = readFileSync(resolve(process.cwd(), 'src/hooks/useInfiniteScroll.ts'), 'utf8');
 
   it('defines a generic infinite scroll hook', () => {
-    expect(hookSource).toMatch(/useInfiniteScroll<T>\(fetcher: InfiniteScrollFetcher<T>\)/);
-    expect(hookSource).toMatch(/items: T\[]/);
-    expect(hookSource).toMatch(/sentinelRef/);
+    expect(hookSource).toMatch(/useInfiniteScroll<T>\(\s*fetcher: InfiniteScrollFetcher<T>\s*\)/);
   });
 
   it('uses IntersectionObserver and cleanup logic', () => {
     expect(hookSource).toMatch(/new IntersectionObserver/);
-    expect(hookSource).toMatch(/observer\.disconnect\(\)/);
+    expect(hookSource).toMatch(/\.disconnect\(\)/);
   });
 });

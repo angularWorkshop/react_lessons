@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface InfiniteScrollResult<T> {
   items: T[];
@@ -17,21 +17,22 @@ export type InfiniteScrollFetcher<T> = (page: number) => Promise<InfiniteScrollP
 
 export function useInfiniteScroll<T>(fetcher: InfiniteScrollFetcher<T>): InfiniteScrollResult<T> {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
-  const pageRef = useRef(1);
+  const pageRef = useRef(0);
   const loadingRef = useRef(false);
+  // Bumped on every reset and unmount: answers from an older run are ignored.
+  const generationRef = useRef(0);
   const [items, setItems] = useState<T[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadPage(pageNumber: number): Promise<void> {
+  const loadPage = useCallback(
+    async (pageNumber: number): Promise<void> => {
       if (loadingRef.current) {
         return;
       }
 
+      const generation = generationRef.current;
       loadingRef.current = true;
       setLoading(true);
       setError(null);
@@ -39,7 +40,7 @@ export function useInfiniteScroll<T>(fetcher: InfiniteScrollFetcher<T>): Infinit
       try {
         const page = await fetcher(pageNumber);
 
-        if (cancelled) {
+        if (generation !== generationRef.current) {
           return;
         }
 
@@ -47,62 +48,53 @@ export function useInfiniteScroll<T>(fetcher: InfiniteScrollFetcher<T>): Infinit
         setItems((currentItems) => (pageNumber === 1 ? page.items : [...currentItems, ...page.items]));
         setHasMore(page.hasMore);
       } catch (reason: unknown) {
-        if (cancelled) {
+        if (generation !== generationRef.current) {
           return;
         }
 
         setError(reason instanceof Error ? reason.message : 'Unknown error');
       } finally {
-        if (!cancelled) {
+        if (generation === generationRef.current) {
+          loadingRef.current = false;
           setLoading(false);
         }
-        loadingRef.current = false;
       }
-    }
+    },
+    [fetcher],
+  );
 
+  useEffect(() => {
+    generationRef.current += 1;
+    loadingRef.current = false;
     void loadPage(1);
 
     return () => {
-      cancelled = true;
+      generationRef.current += 1;
+      loadingRef.current = false;
     };
-  }, [fetcher]);
+  }, [loadPage]);
 
+  // The observer is created again after every load: if the sentinel is still
+  // visible (the list is short), its first callback loads the next page.
   useEffect(() => {
-    if (!sentinelRef.current || !hasMore) {
+    const sentinel = sentinelRef.current;
+
+    if (!sentinel || !hasMore || loading) {
       return;
     }
 
     const observer = new IntersectionObserver((entries) => {
-      const firstEntry = entries[0];
-
-      if (!firstEntry?.isIntersecting || loadingRef.current || !hasMore) {
-        return;
+      if (entries[0]?.isIntersecting) {
+        void loadPage(pageRef.current + 1);
       }
-
-      void fetcher(pageRef.current + 1)
-        .then((page) => {
-          setItems((currentItems) => [...currentItems, ...page.items]);
-          setHasMore(page.hasMore);
-          pageRef.current += 1;
-        })
-        .catch((reason: unknown) => {
-          setError(reason instanceof Error ? reason.message : 'Unknown error');
-        })
-        .finally(() => {
-          setLoading(false);
-          loadingRef.current = false;
-        });
-
-      loadingRef.current = true;
-      setLoading(true);
     });
 
-    observer.observe(sentinelRef.current);
+    observer.observe(sentinel);
 
     return () => {
       observer.disconnect();
     };
-  }, [fetcher, hasMore]);
+  }, [hasMore, loading, loadPage]);
 
   return {
     items,
