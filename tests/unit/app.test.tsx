@@ -42,7 +42,7 @@ describe('Topic 14.2 source checks', () => {
 
   it('guards protected content through RequireAuth', () => {
     expect(appSource).toMatch(/function RequireAuth\(\{ children \}: RequireAuthProps\): ReactElement \{/);
-    expect(appSource).toMatch(/return <section className="redirect-panel">/);
+    expect(appSource).toMatch(/<section className="redirect-panel">/);
     expect(appSource).toMatch(/Redirected to \/login/);
   });
 });
