@@ -22,6 +22,22 @@ describe('Topic 3.1 runtime', () => {
     expect(screen.getByRole('button', { name: 'Message' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Follow' })).toBeInTheDocument();
   });
+
+  it('keeps the starter classes on the card parts', () => {
+    render(<App />);
+
+    expect(screen.getByRole('button', { name: 'Message' })).toHaveClass(
+      'button',
+      'button--primary',
+    );
+    expect(screen.getByRole('button', { name: 'Follow' })).toHaveClass(
+      'button',
+      'button--secondary',
+    );
+    expect(screen.getByText('Active')).toHaveClass('badge', 'badge--active');
+    expect(screen.getByRole('img', { name: 'Jordan Lee avatar' })).toHaveClass('avatar-image');
+    expect(screen.getByLabelText('User card preview')).toHaveClass('user-card');
+  });
 });
 
 describe('Topic 3.1 source checks', () => {
@@ -34,6 +50,16 @@ describe('Topic 3.1 source checks', () => {
     expect(existsSync(resolve(componentsDir, 'Avatar.tsx'))).toBe(true);
     expect(existsSync(resolve(componentsDir, 'Card.tsx'))).toBe(true);
     expect(existsSync(resolve(componentsDir, 'UserCard.tsx'))).toBe(true);
+  });
+
+  it('builds UserCard from the primitives', () => {
+    const userCardPath = resolve(componentsDir, 'UserCard.tsx');
+    const userCardSource = existsSync(userCardPath) ? readFileSync(userCardPath, 'utf8') : '';
+
+    expect(userCardSource).toMatch(/<Card[\s>]/);
+    expect(userCardSource).toMatch(/<Avatar[\s/]/);
+    expect(userCardSource).toMatch(/<Badge[\s/]/);
+    expect(userCardSource).toMatch(/<Button[\s/]/);
   });
 
   it('renders the page through UserCard composition', () => {
