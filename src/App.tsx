@@ -74,17 +74,17 @@ function TodosWorkspace(): ReactElement {
   const addTodoMutation = useMutation({
     mutationFn: createTodo,
     onMutate: async (title: string) => {
+      await queryClientApi.cancelQueries({ queryKey: TODOS_QUERY_KEY });
+
       const previousTodos = queryClientApi.getQueryData<TodoItem[]>(TODOS_QUERY_KEY) ?? [];
 
       queryClientApi.setQueryData<TodoItem[]>(TODOS_QUERY_KEY, (currentTodos = []) => [
         ...currentTodos,
         {
-          id: `optimistic-${title}`,
+          id: `optimistic-${Date.now()}`,
           title,
         },
       ]);
-
-      await queryClientApi.cancelQueries({ queryKey: TODOS_QUERY_KEY });
 
       return { previousTodos };
     },
