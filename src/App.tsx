@@ -4,26 +4,41 @@ import { createFakeSocket } from './socket';
 
 const SOCKET_URLS = ['wss://alpha.edutec.dev', 'wss://beta.edutec.dev'] as const;
 
+// The same text can show up many times (every ping looks alike),
+// so each list entry gets its own id to use as the key.
+interface LogEntry {
+  id: number;
+  text: string;
+}
+
+let nextEntryId = 0;
+
+function createEntry(text: string): LogEntry {
+  nextEntryId += 1;
+  return { id: nextEntryId, text };
+}
+
 export function App(): ReactElement {
   const [selectedUrl, setSelectedUrl] =
     useState<(typeof SOCKET_URLS)[number]>('wss://alpha.edutec.dev');
-  const [messages, setMessages] = useState<string[]>([]);
-  const [events, setEvents] = useState<string[]>([]);
+  const [messages, setMessages] = useState<LogEntry[]>([]);
+  const [events, setEvents] = useState<LogEntry[]>([]);
 
   useEffect(() => {
     const connection = createFakeSocket(selectedUrl, {
       onMessage: (message) => {
-        setMessages((currentMessages) => [message, ...currentMessages].slice(0, 4));
+        const messageEntry = createEntry(message);
+        setMessages((currentMessages) => [messageEntry, ...currentMessages].slice(0, 4));
       },
     });
 
-    setEvents((currentEvents) => [`connect:${selectedUrl}`, ...currentEvents].slice(0, 6));
+    const connectEntry = createEntry(`connect:${selectedUrl}`);
+    setEvents((currentEvents) => [connectEntry, ...currentEvents].slice(0, 6));
 
     return () => {
       connection.disconnect();
-      setEvents((currentEvents) =>
-        [`disconnect:${selectedUrl}`, ...currentEvents].slice(0, 6),
-      );
+      const disconnectEntry = createEntry(`disconnect:${selectedUrl}`);
+      setEvents((currentEvents) => [disconnectEntry, ...currentEvents].slice(0, 6));
     };
   }, [selectedUrl]);
 
@@ -60,7 +75,7 @@ export function App(): ReactElement {
               {messages.length === 0 ? (
                 <li>No messages yet.</li>
               ) : (
-                messages.map((message) => <li key={message}>{message}</li>)
+                messages.map((message) => <li key={message.id}>{message.text}</li>)
               )}
             </ul>
           </section>
@@ -71,7 +86,7 @@ export function App(): ReactElement {
               {events.length === 0 ? (
                 <li>No events yet.</li>
               ) : (
-                events.map((event) => <li key={event}>{event}</li>)
+                events.map((event) => <li key={event.id}>{event.text}</li>)
               )}
             </ul>
           </section>
