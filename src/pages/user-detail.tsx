@@ -5,11 +5,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { USERS } from '../data/users';
 
 export function UserDetailPage(): ReactElement {
-  // TODO: extract the 'id' param from the URL using useParams
-  // TODO: find the matching user in USERS by Number(id)
-  // TODO: if user not found, show "User not found"
-  // TODO: add a "Back" button that calls navigate(-1)
-
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const user = USERS.find((u) => u.id === Number(id));
