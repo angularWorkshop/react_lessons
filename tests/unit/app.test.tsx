@@ -39,7 +39,9 @@ describe('Topic 31.1 — First Tailwind Page', () => {
     render(<App />);
 
     const card = screen.getByRole('heading', { name: 'Ava Patel' }).closest('article');
-    expect(card?.className).toContain('group');
+    expect(card?.classList.contains('group')).toBe(true);
+    // at least one element inside the card reacts to hovering the card
+    expect(card?.querySelector('[class*="group-hover:"]')).not.toBeNull();
   });
 });
 
