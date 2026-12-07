@@ -23,25 +23,30 @@ type ButtonAsDivProps = {
 type ButtonProps = ButtonAsAnchorProps | ButtonAsNativeProps | ButtonAsDivProps;
 
 export function Button(props: ButtonProps): ReactElement {
-  const { as = 'button', label } = props;
+  if (props.as === 'a') {
+    const { as: _as, label, ...anchorProps } = props;
 
-  if (as === 'a') {
     return (
-      <a className="poly-button poly-button--link" href={props.href}>
+      <a {...anchorProps} className="poly-button poly-button--link">
         {label}
       </a>
     );
   }
 
-  if (as === 'div') {
-    return <div className="poly-button poly-button--ghost">{label}</div>;
+  if (props.as === 'div') {
+    const { as: _as, label, ...divProps } = props;
+
+    return (
+      <div {...divProps} className="poly-button poly-button--ghost">
+        {label}
+      </div>
+    );
   }
 
+  const { as: _as, label, type = 'button', ...buttonProps } = props;
+
   return (
-    <button
-      className="poly-button poly-button--primary"
-      type={props.type ?? 'button'}
-    >
+    <button {...buttonProps} className="poly-button poly-button--primary" type={type}>
       {label}
     </button>
   );
