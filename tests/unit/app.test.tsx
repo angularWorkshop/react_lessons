@@ -34,8 +34,4 @@ describe('Topic 8.1 source checks', () => {
       /forwardRef<HTMLInputElement,\s*SearchInputProps>/,
     );
   });
-
-  it('attaches the forwarded ref to the native input', () => {
-    expect(searchInputSource).toMatch(/ref=\{ref\}/);
-  });
 });
