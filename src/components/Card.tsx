@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 interface CardProps {
   title: string;
-  footer?: string;
+  footer?: ReactNode;
   children: ReactNode;
 }
 

@@ -1,11 +1,13 @@
-import type { ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 
 import { Card } from './components/Card';
 import { Modal } from './components/Modal';
 
 export function App(): ReactElement {
+  const [isModalOpen, setIsModalOpen] = useState(true);
+
   const handleClose = (): void => {
-    console.info('Preview modal closed');
+    setIsModalOpen(false);
   };
 
   return (
@@ -24,7 +26,7 @@ export function App(): ReactElement {
           <p className="stack-text">Ship the typed props API before the sprint review.</p>
         </Card>
 
-        <Modal isOpen={true} onClose={handleClose}>
+        <Modal isOpen={isModalOpen} onClose={handleClose}>
           <p className="stack-text">Review the release notes before publishing the package.</p>
         </Modal>
       </div>
