@@ -78,7 +78,7 @@ describe('useInfiniteScroll', () => {
 
   it('resets state when reset() is called', async () => {
     // TODO: load some items, then call reset() inside act()
-    // check that items is [], hasMore is true, page is back to 0
+    // check that items is [], hasMore is true
     expect('implement').toBe('this test');
   });
 });
@@ -100,6 +100,8 @@ describe('Topic 26.1 — test quality checks', () => {
   });
 
   it('mocks IntersectionObserver', () => {
-    expect(testSource).toMatch(/IntersectionObserver/);
+    const lines = testSource.split('\n');
+    const codeOnly = lines.filter((l) => !l.trimStart().startsWith('//')).join('\n');
+    expect(codeOnly).toMatch(/IntersectionObserver\s*=[^=]|stubGlobal\(\s*['"]IntersectionObserver/);
   });
 });
