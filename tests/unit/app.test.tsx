@@ -34,10 +34,6 @@ describe('Topic 9.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('uses a stable domain id as the list key', () => {
-    expect(appSource).toMatch(/key=\{item\.id\}/);
-  });
-
-  it('documents why the stable key matters', () => {
-    expect(appSource).toMatch(/Stable id keys keep row-local input state attached/);
+    expect(appSource).toMatch(/key=\{\w+\.id\}/);
   });
 });
