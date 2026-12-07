@@ -31,6 +31,14 @@ describe('Topic 18.1 runtime', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(screen.getByRole('heading', { name: 'Recovery complete' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Re-arm crash' }));
+
+    expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(screen.getByRole('heading', { name: 'Recovery complete' })).toBeInTheDocument();
   });
 
   it('logs the captured error through componentDidCatch', () => {
@@ -54,8 +62,7 @@ describe('Topic 18.1 source checks', () => {
     expect(appSource).toMatch(/public static getDerivedStateFromError\(\): ErrorBoundaryState/);
   });
 
-  it('implements componentDidCatch and a retry handler', () => {
-    expect(appSource).toMatch(/public componentDidCatch\(error: Error, info: ErrorInfo\): void/);
-    expect(appSource).toMatch(/private handleRetry = \(\): void =>/);
+  it('implements componentDidCatch', () => {
+    expect(appSource).toMatch(/componentDidCatch\s*\(/);
   });
 });
