@@ -85,7 +85,10 @@ describe('Topic 33.1 — Dark Theme', () => {
 });
 
 describe('Topic 33.1 — source checks', () => {
-  const themeSource = readFileSync(resolve(process.cwd(), 'src/context/theme.tsx'), 'utf8');
+  const themeSource = readFileSync(resolve(process.cwd(), 'src/context/theme.tsx'), 'utf8')
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('//'))
+    .join('\n');
   const stylesSource = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
   const buttonSource = readFileSync(resolve(process.cwd(), 'src/components/button.tsx'), 'utf8');
   const cardSource = readFileSync(resolve(process.cwd(), 'src/components/card.tsx'), 'utf8');
