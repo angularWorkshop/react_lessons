@@ -18,8 +18,6 @@ interface FormFieldProps {
   label: string;
 }
 
-interface FormErrorProps {}
-
 interface FormSubmitProps {
   children: ReactNode;
 }
@@ -27,7 +25,7 @@ interface FormSubmitProps {
 interface FormComponent {
   (props: FormRootProps): ReactElement;
   Field: (props: FormFieldProps) => ReactElement;
-  Error: (_props: FormErrorProps) => ReactElement | null;
+  Error: () => ReactElement | null;
   Submit: (props: FormSubmitProps) => ReactElement;
 }
 
@@ -38,6 +36,12 @@ interface FormContextValue {
   setEmail: (value: string) => void;
   error: string | null;
   isValid: boolean;
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
 }
 
 const FormContext = createContext<FormContextValue | undefined>(undefined);
@@ -55,7 +59,7 @@ function useFormContext(): FormContextValue {
 function FormRoot({ children, onSubmit }: FormRootProps): ReactElement {
   const [email, setEmail] = useState('');
   const baseId = useId();
-  const error = email.includes('@') ? null : 'Enter a valid email';
+  const error = isValidEmail(email) ? null : 'Enter a valid email';
   const isValid = error === null;
   const contextValue = useMemo<FormContextValue>(
     () => ({
@@ -99,7 +103,7 @@ function FormField({ label }: FormFieldProps): ReactElement {
   );
 }
 
-function FormError(_props: FormErrorProps): ReactElement | null {
+function FormError(): ReactElement | null {
   const { error, errorId } = useFormContext();
 
   if (!error) {
@@ -145,11 +149,11 @@ export function App(): ReactElement {
           Connect fields, errors, and submit state through a typed compound form API.
         </p>
 
-        <FormRoot onSubmit={handleSubmit}>
+        <Form onSubmit={handleSubmit}>
           <Form.Field label="Email" />
           <Form.Error />
           <Form.Submit>Create account</Form.Submit>
-        </FormRoot>
+        </Form>
 
         <p className="submission-state">Submitted: {submitted ? 'yes' : 'no'}</p>
       </section>
