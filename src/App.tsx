@@ -1,4 +1,4 @@
-import { startTransition, useState, type ReactElement } from 'react';
+import { useState, type ReactElement } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -11,7 +11,7 @@ const registrationSchema = z.object({
   email: z.string().trim().email('Please enter a valid work email.'),
   password: z
     .string()
-    .regex(/^(?=.*\d).{8,}$/, 'Password must contain at least 8 characters.'),
+    .regex(/^(?=.*\d).{8,}$/, 'Password needs at least 8 characters and one digit.'),
   role: z.string().min(1, 'Choose the role that matches the account.'),
 });
 
@@ -38,9 +38,7 @@ export function App(): ReactElement {
   } = registrationForm;
 
   const onSubmit = (values: RegistrationValues): void => {
-    startTransition(() => {
-      setSubmittedValues(values);
-    });
+    setSubmittedValues(values);
   };
 
   return (
@@ -61,13 +59,7 @@ export function App(): ReactElement {
             <input
               type="text"
               placeholder="Ada Lovelace"
-              {...register('name', {
-                required: 'Please enter your full name.',
-                minLength: {
-                  value: 2,
-                  message: 'Please enter your full name.',
-                },
-              })}
+              {...register('name')}
             />
             {errors.name ? <small role="alert">{errors.name.message}</small> : null}
           </label>
@@ -77,13 +69,7 @@ export function App(): ReactElement {
             <input
               type="email"
               placeholder="ada@react.dev"
-              {...register('email', {
-                required: 'Please enter your email.',
-                pattern: {
-                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                  message: 'Email must be valid.',
-                },
-              })}
+              {...register('email')}
             />
             {errors.email ? <small role="alert">{errors.email.message}</small> : null}
           </label>
@@ -93,13 +79,7 @@ export function App(): ReactElement {
             <input
               type="password"
               placeholder="8+ chars"
-              {...register('password', {
-                required: 'Please enter a password.',
-                minLength: {
-                  value: 8,
-                  message: 'Password must contain at least 8 characters.',
-                },
-              })}
+              {...register('password')}
             />
             {errors.password ? <small role="alert">{errors.password.message}</small> : null}
           </label>
