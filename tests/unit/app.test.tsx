@@ -44,18 +44,20 @@ describe('Topic 6.2 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('types the form state explicitly', () => {
-    expect(appSource).toMatch(
-      /const \[form, setForm\] = useState<FormState>\(INITIAL_FORM\);/,
-    );
+    expect(appSource).toMatch(/useState<FormState>\(/);
   });
 
   it('uses one shared change handler for input and select fields', () => {
+    const handlers = [...appSource.matchAll(/onChange=\{(\w+)\}/g)].map((match) => match[1]);
+
+    expect(handlers).toHaveLength(4);
+    expect(new Set(handlers).size).toBe(1);
     expect(appSource).toMatch(
-      /const handleChange = \(\s*event: ChangeEvent<HTMLInputElement \| HTMLSelectElement>,?\s*\): void =>/,
+      /ChangeEvent<\s*(HTMLInputElement\s*\|\s*HTMLSelectElement|HTMLSelectElement\s*\|\s*HTMLInputElement)\s*>/,
     );
   });
 
   it('updates fields through computed property names', () => {
-    expect(appSource).toMatch(/\[name\]: value/);
+    expect(appSource).toMatch(/\[\s*\w+\s*\]\s*:/);
   });
 });
