@@ -14,7 +14,6 @@ export function RequireAuth({ children }: RequireAuthProps): ReactElement {
   // TODO: If user is not authenticated, redirect to /login
   // Include the current path as a `from` query parameter so the user
   // can be sent back after logging in.
-  // Hint: use <Navigate to={...} replace /> and encodeURIComponent.
 
   return <>{children}</>;
 }
