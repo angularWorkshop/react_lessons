@@ -4,8 +4,7 @@ import { Header } from './components/header';
 import { RequireAuth } from './components/require-auth';
 import { ErrorBoundary } from './components/error-boundary';
 
-// TODO: use lazy() to code-split each page
-// Example: const BoardPage = lazy(() => import('./pages/board'));
+// TODO: load each page lazily so it gets its own chunk
 import BoardPage from './pages/board';
 import CreateTaskPage from './pages/create-task';
 import LoginPage from './pages/login';

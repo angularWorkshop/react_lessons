@@ -63,8 +63,11 @@ describe('TaskStore', () => {
     const tasks = useTaskStore.getState().tasks;
     expect(tasks).toHaveLength(2);
 
-    useTaskStore.getState().deleteTask(tasks[0].id);
-    expect(useTaskStore.getState().tasks).toHaveLength(1);
-    expect(useTaskStore.getState().tasks[0].title).toBe('Task 1');
+    // order of tasks in the array does not matter here
+    const task2 = tasks.find((task) => task.title === 'Task 2');
+    expect(task2).toBeDefined();
+
+    useTaskStore.getState().deleteTask(task2!.id);
+    expect(useTaskStore.getState().tasks.map((task) => task.title)).toEqual(['Task 1']);
   });
 });
