@@ -40,6 +40,12 @@ const ACTIVITY_ITEMS: ActivityItem[] = [
 
 const renderCountMap = new Map<string, number>();
 
+// Tests call this before each run: the counters live in the module and would
+// otherwise carry over from one test to the next.
+export function resetRenderCounts(): void {
+  renderCountMap.clear();
+}
+
 function nextRenderCount(componentName: string): number {
   const nextValue = (renderCountMap.get(componentName) ?? 0) + 1;
   renderCountMap.set(componentName, nextValue);
@@ -139,15 +145,9 @@ const DashboardPage = memo(function DashboardPage({
 });
 
 export function App(): ReactElement {
-  const initializedRef = useRef(false);
   const [bannerVisible, setBannerVisible] = useState(false);
   const [lastInspection, setLastInspection] = useState('Nothing inspected yet');
   const lastProfileSummaryRef = useRef('Profiler will report the current tree health');
-
-  if (!initializedRef.current) {
-    renderCountMap.clear();
-    initializedRef.current = true;
-  }
 
   const themeConfig = useMemo<ThemeConfig>(
     () => ({ tone: 'Performance review', surface: 'glass' }),

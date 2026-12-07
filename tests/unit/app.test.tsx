@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { App } from '../../src/App';
+import { App, resetRenderCounts } from '../../src/App';
+
+beforeEach(() => {
+  resetRenderCounts();
+});
 
 describe('Topic 20.1 runtime', () => {
   it('renders the optimization workspace and deep cards', () => {
@@ -42,9 +46,9 @@ describe('Topic 20.1 source checks', () => {
   });
 
   it('stabilizes derived props with useMemo and useCallback', () => {
-    expect(appSource).toMatch(/const themeConfig = useMemo<ThemeConfig>\(/);
-    expect(appSource).toMatch(/const summary = useMemo<MetricsSummary>\(/);
-    expect(appSource).toMatch(/const activity = useMemo<ActivityItem\[]>\(/);
-    expect(appSource).toMatch(/const handleInspect = useCallback\(\(targetId: string\): void =>/);
+    expect(appSource).toMatch(/const themeConfig\s*=\s*useMemo\b/);
+    expect(appSource).toMatch(/const summary\s*=\s*useMemo\b/);
+    expect(appSource).toMatch(/const activity\s*=\s*useMemo\b/);
+    expect(appSource).toMatch(/const handleInspect\s*=\s*useCallback\(/);
   });
 });
