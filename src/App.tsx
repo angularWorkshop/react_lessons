@@ -46,7 +46,12 @@ function TabsTab({ value, children, activeValue }: TabsTabProps): ReactElement {
   const isActive = value === activeValue;
 
   return (
-    <button type="button" className={isActive ? 'tab-button tab-button--active' : 'tab-button'}>
+    <button
+      type="button"
+      role="tab"
+      aria-selected={isActive}
+      className={isActive ? 'tab-button tab-button--active' : 'tab-button'}
+    >
       {children}
     </button>
   );
@@ -57,7 +62,7 @@ function TabsPanel({ value, children, activeValue }: TabsPanelProps): ReactEleme
     return null;
   }
 
-  return <article className="tab-panel">{children}</article>;
+  return <article className="tab-panel" role="tabpanel">{children}</article>;
 }
 
 const Tabs = TabsRoot as TabsComponent;

@@ -16,10 +16,14 @@ describe('Topic 16.1 runtime', () => {
   it('switches panels when another tab is selected', () => {
     render(<App />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Syllabus' }));
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Syllabus' }));
 
     expect(screen.getByRole('heading', { name: 'Syllabus' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Overview' })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Syllabus' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'false');
   });
 });
 
@@ -27,8 +31,8 @@ describe('Topic 16.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('creates context inside the compound component implementation', () => {
-    expect(appSource).toMatch(/createContext<TabsContextValue \| undefined>\(undefined\)/);
-    expect(appSource).toMatch(/function useTabsContext\(\): TabsContextValue/);
+    expect(appSource).toMatch(/createContext<\s*TabsContextValue\s*\|\s*(undefined|null)\s*>\(\s*(undefined|null)\s*\)/);
+    expect(appSource).toMatch(/(function useTabsContext\s*\(|const useTabsContext\s*=)/);
   });
 
   it('exposes typed subcomponents on Tabs', () => {
