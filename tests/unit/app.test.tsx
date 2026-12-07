@@ -49,8 +49,11 @@ describe('Topic 30.1 — CSS Modules UI Kit', () => {
   it('Card applies CSS Module classes based on elevated prop', () => {
     render(<App />);
 
-    const regularCard = screen.getByText('This card has default styling with a subtle shadow.').parentElement!;
+    const regularText = screen.getByText('This card has default styling with a subtle shadow.');
+    const regularCard = regularText.parentElement!;
     expect(regularCard.className).toMatch(/card/);
+    expect(regularText.className).toMatch(/body/);
+    expect(screen.getByRole('heading', { name: 'Regular card' }).className).toMatch(/header/);
 
     const elevatedCard = screen.getByText('This card uses the elevated variant with a deeper shadow.').parentElement!;
     expect(elevatedCard.className).toMatch(/elevated/);
