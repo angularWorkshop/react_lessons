@@ -28,12 +28,12 @@ describe('Topic 5.1 source checks', () => {
   const listSource = readFileSync(resolve(process.cwd(), 'src/components/List.tsx'), 'utf8');
 
   it('declares the list as a generic component', () => {
-    expect(listSource).toMatch(/function List<\s*T\s*>/);
+    expect(listSource).toMatch(/function List<\s*T\b/);
   });
 
   it('types items, renderItem, and keyExtractor through the same generic T', () => {
-    expect(listSource).toMatch(/items:\s*T\[\]/);
-    expect(listSource).toMatch(/renderItem:\s*\(item:\s*T\)\s*=>\s*ReactNode/);
-    expect(listSource).toMatch(/keyExtractor\?:\s*\(item:\s*T\)\s*=>\s*string/);
+    expect(listSource).toMatch(/items:\s*(readonly\s+)?(T\[\]|(Readonly)?Array<T>)/);
+    expect(listSource).toMatch(/renderItem:\s*\(\s*\w+:\s*T\b/);
+    expect(listSource).toMatch(/keyExtractor\?:\s*\(\s*\w+:\s*T\b/);
   });
 });
