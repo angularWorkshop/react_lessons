@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
 import { fireEvent, render, screen } from '@testing-library/react';
 
@@ -25,7 +25,6 @@ describe('Topic 23.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
   const dashboardPageSource = readFileSync(resolve(process.cwd(), 'src/pages/dashboard-page/ui/dashboard-page.tsx'), 'utf8');
   const usersPanelSource = readFileSync(resolve(process.cwd(), 'src/widgets/users-panel/ui/users-panel.tsx'), 'utf8');
-  const eslintSource = readFileSync(resolve(process.cwd(), 'eslint.config.js'), 'utf8');
 
   it('organizes the refactor through slice-level public APIs', () => {
     expect(appSource).toMatch(/from '\.\/pages\/dashboard-page'/);
@@ -43,8 +42,30 @@ describe('Topic 23.1 source checks', () => {
     expect(existsSync(resolve(process.cwd(), 'src/entities/user/index.ts'))).toBe(true);
   });
 
-  it('configures ESLint to block internal segment imports', () => {
-    expect(eslintSource).toMatch(/no-restricted-imports/);
-    expect(eslintSource).toMatch(/patterns/);
+  it('imports other slices only through their public API', () => {
+    const srcDir = resolve(process.cwd(), 'src');
+    const files: string[] = [];
+    const walk = (dir: string): void => {
+      for (const name of readdirSync(dir)) {
+        const fullPath = join(dir, name);
+        if (statSync(fullPath).isDirectory()) {
+          walk(fullPath);
+        } else if (/\.tsx?$/.test(name)) {
+          files.push(fullPath);
+        }
+      }
+    };
+    walk(srcDir);
+
+    const deepImports = files.flatMap((file) => {
+      const source = readFileSync(file, 'utf8');
+      const specifiers = [...source.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1]);
+
+      return specifiers
+        .filter((specifier) => /(^|\/)(pages|widgets|features|entities)\/[^/]+\/./.test(specifier))
+        .map((specifier) => `${relative(srcDir, file)} -> ${specifier}`);
+    });
+
+    expect(deepImports).toEqual([]);
   });
 });

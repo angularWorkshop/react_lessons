@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 
-import { users, useUserSearch } from '../../../features/user-search';
+import { users } from '../../../entities/user';
+import { useUserSearch } from '../../../features/user-search';
 import { OverviewPanel } from '../../../widgets/overview-panel';
 import { UsersPanel } from '../../../widgets/users-panel';
 
