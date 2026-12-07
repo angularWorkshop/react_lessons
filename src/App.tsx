@@ -34,7 +34,7 @@ function ProfileCard({ name, role, isOnline, viewers }: ProfileCardProps): React
   );
 }
 
-function withLogger(Component: ComponentType<any>): ComponentType<any> {
+export function withLogger(Component: ComponentType<any>): ComponentType<any> {
   return function WrappedComponent(props: any): ReactElement {
     console.log('[withLogger] render', props);
     return <Component {...props} />;
