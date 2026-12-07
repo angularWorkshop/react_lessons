@@ -15,8 +15,6 @@ export function App(): ReactElement {
       <Header />
       <main className="mx-auto max-w-5xl px-4 py-12">
         <Routes>
-          {/* TODO: add Route for "/" → HomePage */}
-          {/* TODO: add Route for "/about" → AboutPage */}
           {/* TODO: add Route for "/users" → UsersPage */}
           {/* TODO: add Route for "/users/:id" → UserDetailPage */}
           {/* TODO: add Route for "*" → NotFoundPage */}
