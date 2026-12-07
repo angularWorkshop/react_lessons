@@ -58,8 +58,8 @@ describe('Topic 12.2 source checks', () => {
   const reducerSource = readFileSync(resolve(process.cwd(), 'src/machineReducer.ts'), 'utf8');
 
   it('uses a status-to-action map for valid transitions', () => {
-    expect(reducerSource).toMatch(/type ActionByStatus = {/);
-    expect(reducerSource).toMatch(/error:\s*\{ type: 'RESET' \}/);
+    expect(reducerSource).toMatch(/type ActionByStatus\s*=\s*\{/);
+    expect(reducerSource).toMatch(/error:\s*\{\s*type:\s*'RESET'\s*[;,]?\s*\}/);
     expect(reducerSource).toMatch(
       /function transition<S extends AsyncState>\(\s*state: S,\s*action: ActionByStatus\[S\['status'\]\]/,
     );
