@@ -2,9 +2,6 @@ import type { ReactElement } from 'react';
 
 import { useCartStore } from '../store/cart-store';
 
-// TODO: use a selector to subscribe only to `items` — not the whole store
-// Example: useCartStore((state) => state.items)
-
 export function CartSummary(): ReactElement {
   const items = useCartStore((state) => state.items);
   const totalItems = useCartStore((state) => state.totalItems);
