@@ -23,9 +23,13 @@ describe('Topic 15.2 runtime', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Add todo' }));
 
-    await waitFor(() => {
-      expect(screen.getByText('Ship optimistic UI')).toBeInTheDocument();
-    });
+    // the server answers after 60 ms: the optimistic item must show up earlier
+    await waitFor(
+      () => {
+        expect(screen.getByText('Ship optimistic UI')).toBeInTheDocument();
+      },
+      { timeout: 40, interval: 5 },
+    );
   });
 
   it('rolls back optimistic updates when the mutation fails', async () => {
@@ -57,12 +61,13 @@ describe('Topic 15.2 source checks', () => {
   });
 
   it('adds optimistic updates and rollback handlers', () => {
-    expect(appSource).toMatch(/onMutate: async \(title: string\)/);
-    expect(appSource).toMatch(/queryClientApi\.setQueryData<TodoItem\[]>\(TODOS_QUERY_KEY/);
-    expect(appSource).toMatch(/onError: \(_error, _title, context\)/);
+    expect(appSource).toMatch(/onMutate\b/);
+    expect(appSource).toMatch(/cancelQueries\(/);
+    expect(appSource).toMatch(/setQueryData(<TodoItem\[\]>)?\(\s*TODOS_QUERY_KEY/);
+    expect(appSource).toMatch(/onError\b/);
   });
 
   it('invalidates the todos query after mutations', () => {
-    expect(appSource).toMatch(/invalidateQueries\(\{ queryKey: TODOS_QUERY_KEY \}\)/);
+    expect(appSource).toMatch(/invalidateQueries\(\s*\{\s*queryKey:\s*TODOS_QUERY_KEY\s*\}\s*\)/);
   });
 });
