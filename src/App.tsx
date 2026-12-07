@@ -46,7 +46,7 @@ export function App(): ReactElement {
         </label>
 
         <div className="deferred-meta">
-          <p>{query ? `Visible results for "${query}"` : 'Visible results for "all"'}</p>
+          <p>{deferredQuery ? `Visible results for "${deferredQuery}"` : 'Visible results for "all"'}</p>
           <strong>{visibleCustomers.length} visible cards</strong>
         </div>
 
