@@ -58,13 +58,15 @@ describe('Topic 12.1 source checks', () => {
   });
 
   it('models cart actions as a discriminated union and handles them with a switch', () => {
-    expect(reducerSource).toMatch(/type CartAction =/);
-    expect(reducerSource).toMatch(/\| \{ type: 'ADD_ITEM'; product: CatalogProduct \}/);
-    expect(reducerSource).toMatch(/\| \{ type: 'REMOVE_ITEM'; itemId: string \}/);
+    expect(reducerSource).toMatch(/type CartAction\s*=/);
     expect(reducerSource).toMatch(
-      /\| \{ type: 'UPDATE_QUANTITY'; itemId: string; quantity: number \}/,
+      /\|\s*\{\s*type:\s*'ADD_ITEM'\s*[;,]\s*product:\s*CatalogProduct\s*[;,]?\s*\}/,
     );
-    expect(reducerSource).toMatch(/\| \{ type: 'CLEAR' \}/);
+    expect(reducerSource).toMatch(/\|\s*\{\s*type:\s*'REMOVE_ITEM'\s*[;,]\s*itemId:\s*string\s*[;,]?\s*\}/);
+    expect(reducerSource).toMatch(
+      /\|\s*\{\s*type:\s*'UPDATE_QUANTITY'\s*[;,]\s*itemId:\s*string\s*[;,]\s*quantity:\s*number\s*[;,]?\s*\}/,
+    );
+    expect(reducerSource).toMatch(/\|\s*\{\s*type:\s*'CLEAR'\s*[;,]?\s*\}/);
     expect(reducerSource).toMatch(/switch \(action\.type\)/);
   });
 });
