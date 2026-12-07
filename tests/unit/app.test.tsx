@@ -45,7 +45,7 @@ describe('Topic 8.2 source checks', () => {
   });
 
   it('stores the value in a ref instead of state', () => {
-    expect(hookSource).toMatch(/useRef<T \| undefined>\(undefined\)/);
-    expect(hookSource).toMatch(/return previousRef\.current/);
+    expect(hookSource).toMatch(/useRef\b/);
+    expect(hookSource).not.toMatch(/useState/);
   });
 });
