@@ -8,6 +8,7 @@ import { useCartStore } from '../../src/store/cart-store';
 
 // Reset store between tests
 beforeEach(() => {
+  localStorage.clear();
   act(() => {
     useCartStore.setState({ items: [] });
   });
@@ -111,16 +112,34 @@ describe('Topic 24.1 — UI integration', () => {
   });
 });
 
+describe('Topic 24.1 — persist', () => {
+  it('saves the cart to localStorage under cart-storage', () => {
+    act(() => {
+      useCartStore.getState().addItem({ id: 'a', name: 'Book', price: 10 });
+    });
+
+    const saved = localStorage.getItem('cart-storage');
+
+    expect(saved).not.toBeNull();
+    expect(JSON.parse(saved ?? '{}')).toMatchObject({
+      state: { items: [{ id: 'a', name: 'Book', price: 10, quantity: 1 }] },
+    });
+  });
+});
+
 describe('Topic 24.1 — source checks', () => {
-  const storeSource = readFileSync(resolve(process.cwd(), 'src/store/cart-store.ts'), 'utf8');
+  // comments are removed first: a word in a TODO must not count as code
+  const storeSource = readFileSync(resolve(process.cwd(), 'src/store/cart-store.ts'), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\/.*$/gm, '');
 
   it('uses devtools middleware', () => {
-    expect(storeSource).toMatch(/devtools/);
+    expect(storeSource).toMatch(/devtools\s*\(/);
   });
 
   it('uses persist middleware', () => {
-    expect(storeSource).toMatch(/persist/);
-    expect(storeSource).toMatch(/cart-storage/);
+    expect(storeSource).toMatch(/persist\s*\(/);
+    expect(storeSource).toMatch(/['"]cart-storage['"]/);
   });
 
   it('imports middleware from zustand', () => {
