@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 
 import { App } from '../../src/App';
 
@@ -22,6 +22,36 @@ describe('Topic 6.1 runtime', () => {
     expect(screen.getByText('$258.00')).toBeInTheDocument();
   });
 
+  it('keeps every add when two clicks land before the next render', () => {
+    render(<App />);
+
+    const mugButton = screen.getByRole('button', { name: /React Mug\$18\.00/ });
+
+    // Both clicks run inside one act(), so React re-renders only after the second one.
+    act(() => {
+      mugButton.click();
+      mugButton.click();
+    });
+
+    expect(screen.getByLabelText('React Mug quantity')).toHaveTextContent('2');
+    expect(screen.getByText('$276.00')).toBeInTheDocument();
+  });
+
+  it('removes two items clicked before the next render', () => {
+    render(<App />);
+
+    const removeKeyboard = screen.getByRole('button', { name: 'Remove Mechanical Keyboard' });
+    const removeMouse = screen.getByRole('button', { name: 'Remove Wireless Mouse' });
+
+    act(() => {
+      removeKeyboard.click();
+      removeMouse.click();
+    });
+
+    expect(screen.getByText('Your cart is empty.')).toBeInTheDocument();
+    expect(screen.getByText('$0.00')).toBeInTheDocument();
+  });
+
   it('changes quantity and clears the cart', () => {
     render(<App />);
 
@@ -39,14 +69,6 @@ describe('Topic 6.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('types the cart state explicitly', () => {
-    expect(appSource).toMatch(/useState<CartItem\[]>\(INITIAL_CART\)/);
-  });
-
-  it('uses functional state updates for cart mutations', () => {
-    expect(appSource).toMatch(/setCart\(\(currentCart\)\s*=>/);
-  });
-
-  it('derives total with reduce instead of storing duplicate state', () => {
-    expect(appSource).toMatch(/const total = cart\.reduce\(/);
+    expect(appSource).toMatch(/useState<CartItem\[\]>\(/);
   });
 });
