@@ -198,6 +198,8 @@ describe('Topic 26.1 — test quality checks', () => {
   });
 
   it('mocks IntersectionObserver', () => {
-    expect(testSource).toMatch(/IntersectionObserver/);
+    const lines = testSource.split('\n');
+    const codeOnly = lines.filter((l) => !l.trimStart().startsWith('//')).join('\n');
+    expect(codeOnly).toMatch(/IntersectionObserver\s*=[^=]|stubGlobal\(\s*['"]IntersectionObserver/);
   });
 });
