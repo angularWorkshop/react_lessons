@@ -79,6 +79,21 @@ describe('Topic 33.2 — Skeleton & Animations', () => {
     expect(cards[0].className).toContain('animate-fade-slide-in');
   });
 
+  it('user cards start their animation one after another', async () => {
+    renderApp();
+
+    await act(async () => {
+      vi.advanceTimersByTime(2100);
+    });
+
+    const delays = screen
+      .getAllByTestId('user-card')
+      .map((card) => parseFloat(card.style.animationDelay) || 0);
+
+    expect(delays[1]).toBeGreaterThan(delays[0]);
+    expect(delays[2]).toBeGreaterThan(delays[1]);
+  });
+
   it('user cards respect motion-reduce:animate-none', async () => {
     renderApp();
 
@@ -108,7 +123,10 @@ describe('Topic 33.2 — Skeleton & Animations', () => {
 
 describe('Topic 33.2 — source checks', () => {
   const skeletonSource = readFileSync(resolve(process.cwd(), 'src/components/skeleton.tsx'), 'utf8');
-  const userCardSource = readFileSync(resolve(process.cwd(), 'src/components/user-card.tsx'), 'utf8');
+  const userCardSource = readFileSync(resolve(process.cwd(), 'src/components/user-card.tsx'), 'utf8')
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('//'))
+    .join('\n');
   const stylesSource = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8');
 
   it('Skeleton uses cva for shape variants', () => {

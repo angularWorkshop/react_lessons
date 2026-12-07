@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, type ReactElement } from 'react';
 
 import { Button } from './components/button';
 import { Skeleton } from './components/skeleton';
@@ -19,23 +19,26 @@ const MOCK_USERS: User[] = [
 export function App(): ReactElement {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
+  // Fake request: one pending timer at a time, cleared on unmount
+  const scheduleLoad = () => {
+    clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
       setUsers(MOCK_USERS);
       setLoading(false);
     }, 2000);
+  };
 
-    return () => clearTimeout(timer);
+  useEffect(() => {
+    scheduleLoad();
+    return () => clearTimeout(timerRef.current);
   }, []);
 
   const handleReload = () => {
     setLoading(true);
     setUsers([]);
-    setTimeout(() => {
-      setUsers(MOCK_USERS);
-      setLoading(false);
-    }, 2000);
+    scheduleLoad();
   };
 
   return (
