@@ -210,7 +210,9 @@ function UsersSection({ shouldCrash, onCrash }: UsersSectionProps): ReactElement
         </span>
         <button
           type="button"
-          onClick={() => setPage((currentPage) => currentPage + 1)}
+          onClick={() =>
+            setPage((currentPage) => Math.min(usersQuery.data?.totalPages ?? currentPage, currentPage + 1))
+          }
         >
           Next page
         </button>
@@ -312,7 +314,6 @@ function DashboardLayout(): ReactElement {
         </ErrorBoundary>
 
         <RequireAuth>
-          {/* <ErrorBoundary title="Users section"> */}
           <ErrorBoundary title="Users section" onReset={() => setShouldCrashUsers(false)}>
             <UsersSection shouldCrash={shouldCrashUsers} onCrash={() => setShouldCrashUsers(true)} />
           </ErrorBoundary>

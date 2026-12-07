@@ -41,6 +41,8 @@ describe('Capstone 2 runtime', () => {
       target: { value: '' },
     });
 
+    expect(await screen.findByText(/Page 1 of [2-9]/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
 
     await waitFor(() => {
@@ -94,7 +96,7 @@ describe('Capstone 2 source checks', () => {
   });
 
   it('wraps sections in ErrorBoundary components', () => {
-    expect(appSource).toMatch(/<ErrorBoundary title="System health">/);
-    expect(appSource).toMatch(/<ErrorBoundary title="Users section">/);
+    expect(appSource).toMatch(/<ErrorBoundary\b[^<]*?\btitle="System health"/);
+    expect(appSource).toMatch(/<ErrorBoundary\b[^<]*?\btitle="Users section"/);
   });
 });
