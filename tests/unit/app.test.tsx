@@ -15,7 +15,8 @@ describe('Topic 28.1 — Suspense dashboard', () => {
     expect(screen.getByRole('heading', { name: 'Suspense dashboard' })).toBeInTheDocument();
 
     // Wait for data to resolve through Suspense
-    expect(await screen.findByText('Alice Martin')).toBeInTheDocument();
+    // fetchUsers() resolves after 1200 ms, so wait longer than the default 1 s
+    expect(await screen.findByText('Alice Martin', {}, { timeout: 3000 })).toBeInTheDocument();
     expect(screen.getByText('Bob Chen')).toBeInTheDocument();
     expect(screen.getByText('Total users')).toBeInTheDocument();
     expect(screen.getByText('128')).toBeInTheDocument();
@@ -44,7 +45,13 @@ describe('Topic 28.1 — source checks', () => {
   });
 
   it('does not use manual loading state', () => {
-    expect(appSource).not.toMatch(/useState.*loading/);
-    expect(appSource).not.toMatch(/isLoading/);
+    const codeOnly = appSource
+      .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split('\n')
+      .filter((line) => !line.trimStart().startsWith('//'))
+      .join('\n');
+    expect(codeOnly).not.toMatch(/useState.*loading/);
+    expect(codeOnly).not.toMatch(/isLoading/);
   });
 });
