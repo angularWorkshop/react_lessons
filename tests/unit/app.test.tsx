@@ -28,6 +28,17 @@ describe('Topic 2.1 runtime', () => {
       within(manualSection).getAllByRole('listitem').map((item) => item.textContent),
     );
   });
+
+  it('renders the manual panel without an extra wrapper element', () => {
+    render(<App />);
+
+    const tagsOf = (section: HTMLElement) =>
+      Array.from(section.children).map((child) => child.tagName);
+
+    expect(tagsOf(screen.getByLabelText('createElement example'))).toEqual(
+      tagsOf(screen.getByLabelText('JSX example')),
+    );
+  });
 });
 
 describe('Topic 2.1 source checks', () => {
@@ -38,6 +49,10 @@ describe('Topic 2.1 source checks', () => {
 
   it('uses React.createElement for the manual version', () => {
     expect(createElementSource).toMatch(/React\.createElement\(/);
+  });
+
+  it('has no JSX markup in the manual version', () => {
+    expect(createElementSource).not.toMatch(new RegExp('</[A-Za-z]|/>|<>'));
   });
 
   it('uses React.Fragment instead of an extra wrapper element', () => {
