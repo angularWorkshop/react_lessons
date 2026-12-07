@@ -75,6 +75,13 @@ describe('Product Catalog', () => {
     expect(screen.queryByText('Cotton T-Shirt')).not.toBeInTheDocument();
   });
 
+  it('treats an unknown category in the URL as all', () => {
+    renderCatalog(['/?category=toys']);
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(8);
+    expect(screen.getByRole('combobox')).toHaveValue('all');
+  });
+
   it('shows "No products found" when no matches', () => {
     renderCatalog(['/?q=nonexistent']);
 
