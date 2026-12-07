@@ -1,10 +1,10 @@
 import { useSearchParams } from 'react-router-dom';
-import { CATEGORIES, Category } from '../types/product';
+import { CATEGORIES, parseCategory } from '../types/product';
 
 export function FilterBar() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const category = (searchParams.get('category') as Category) ?? 'all';
+  const category = parseCategory(searchParams.get('category'));
   const query = searchParams.get('q') ?? '';
 
   function handleCategoryChange(e: React.ChangeEvent<HTMLSelectElement>) {
@@ -28,7 +28,7 @@ export function FilterBar() {
         prev.set('q', value);
       }
       return prev;
-    });
+    }, { replace: true });
   }
 
   return (

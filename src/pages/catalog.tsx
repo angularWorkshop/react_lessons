@@ -2,12 +2,12 @@ import { useSearchParams } from 'react-router-dom';
 import { FilterBar } from '../components/filter-bar';
 import { ProductList } from '../components/product-list';
 import { products } from '../data/products';
-import { Category } from '../types/product';
+import { parseCategory } from '../types/product';
 
 export function Catalog() {
   const [searchParams] = useSearchParams();
 
-  const category = (searchParams.get('category') as Category) ?? 'all';
+  const category = parseCategory(searchParams.get('category'));
   const query = searchParams.get('q') ?? '';
 
   const filtered = products.filter((product) => {
