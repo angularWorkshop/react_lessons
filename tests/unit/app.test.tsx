@@ -8,6 +8,8 @@ import { RequireAuth } from '../../src/components/require-auth';
 import { TaskCard } from '../../src/components/task-card';
 import type { Task } from '../../src/types/task';
 import { taskSchema } from '../../src/types/task';
+import BoardPage from '../../src/pages/board';
+import appSource from '../../src/App.tsx?raw';
 
 describe('RequireAuth', () => {
   beforeEach(() => {
@@ -153,5 +155,54 @@ describe('Zod taskSchema', () => {
       assignee: 'Alice',
     });
     expect(result.success).toBe(true);
+  });
+});
+
+describe('BoardPage search', () => {
+  const baseTask = { description: 'Desc', priority: 'medium' as const, createdAt: Date.now() };
+
+  beforeEach(() => {
+    useTaskStore.setState({
+      tasks: [
+        { ...baseTask, id: 'b-1', title: 'Write docs', status: 'todo', assignee: 'Alice' },
+        { ...baseTask, id: 'b-2', title: 'Fix login bug', status: 'in-progress', assignee: 'Bob' },
+      ],
+    });
+  });
+
+  it('filters tasks by title or assignee', async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter>
+        <BoardPage />
+      </MemoryRouter>,
+    );
+
+    const search = screen.getByLabelText('Search tasks');
+
+    await user.type(search, 'DOCS');
+    expect(screen.getByText('Write docs')).toBeInTheDocument();
+    expect(screen.queryByText('Fix login bug')).not.toBeInTheDocument();
+
+    await user.clear(search);
+    await user.type(search, 'bob');
+    expect(screen.getByText('Fix login bug')).toBeInTheDocument();
+    expect(screen.queryByText('Write docs')).not.toBeInTheDocument();
+
+    await user.clear(search);
+    expect(screen.getByText('Write docs')).toBeInTheDocument();
+    expect(screen.getByText('Fix login bug')).toBeInTheDocument();
+  });
+});
+
+describe('App code splitting', () => {
+  const code = appSource
+    .split('\n')
+    .filter((line) => !line.trimStart().startsWith('//'))
+    .join('\n');
+
+  it.each(['board', 'create-task', 'login', 'not-found'])('loads ./pages/%s with lazy()', (page) => {
+    expect(code).toMatch(new RegExp(`lazy\\(\\s*\\(\\)\\s*=>\\s*import\\(\\s*['"]\\./pages/${page}['"]`));
+    expect(code).not.toMatch(new RegExp(`^import\\s+\\w+\\s+from\\s+['"]\\./pages/${page}['"]`, 'm'));
   });
 });
