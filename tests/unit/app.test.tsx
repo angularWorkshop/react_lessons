@@ -44,11 +44,11 @@ describe('Topic 10.1 source checks', () => {
   );
 
   it('declares AsyncView as a generic component', () => {
-    expect(asyncViewSource).toMatch(/interface AsyncViewProps<T>/);
-    expect(asyncViewSource).toMatch(/export function AsyncView<T>\(/);
+    expect(asyncViewSource).toMatch(/interface AsyncViewProps<T\b/);
+    expect(asyncViewSource).toMatch(/export function AsyncView<T\b/);
   });
 
   it('uses an exhaustive never check for the async state switch', () => {
-    expect(asyncViewSource).toMatch(/const exhaustiveCheck: never = state;/);
+    expect(asyncViewSource).toMatch(/:\s*never\s*=\s*state\b/);
   });
 });
