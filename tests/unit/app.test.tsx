@@ -93,6 +93,14 @@ describe('Topic 22.1 runtime', () => {
     });
   });
 
+  it('reads the saved value from localStorage on the first render', () => {
+    localStorage.setItem('dashboard-view', JSON.stringify('list'));
+
+    const { result } = renderHook(() => useLocalStorage<'grid' | 'list'>('dashboard-view', 'grid'));
+
+    expect(result.current[0]).toBe('list');
+  });
+
   it('tracks media query changes', async () => {
     const { result } = renderHook(() => useMediaQuery('(prefers-color-scheme: dark)'));
 
@@ -131,6 +139,32 @@ describe('Topic 22.1 runtime', () => {
 
     fireEvent.mouseDown(screen.getByRole('button', { name: 'outside' }));
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+  it('calls the latest handler after a re-render', () => {
+    const firstHandler = vi.fn();
+    const secondHandler = vi.fn();
+
+    function Host({ onOutside }: { onOutside: () => void }): ReactElement {
+      const ref = { current: null as HTMLDivElement | null };
+      useClickOutside(ref, onOutside);
+
+      return (
+        <div>
+          <div ref={(node) => {
+            ref.current = node;
+          }}>inside</div>
+          <button type="button">outside</button>
+        </div>
+      );
+    }
+
+    const { rerender } = render(<Host onOutside={firstHandler} />);
+    rerender(<Host onOutside={secondHandler} />);
+
+    fireEvent.mouseDown(screen.getByRole('button', { name: 'outside' }));
+
+    expect(firstHandler).not.toHaveBeenCalled();
+    expect(secondHandler).toHaveBeenCalledTimes(1);
   });
 });
 
