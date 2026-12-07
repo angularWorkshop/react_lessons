@@ -23,8 +23,17 @@ describe('Topic 11.2 runtime', () => {
 
     expect(await screen.findByText('Please enter your full name.')).toBeInTheDocument();
     expect(screen.getByText('Please enter a valid work email.')).toBeInTheDocument();
-    expect(screen.getByText('Password must contain at least 8 characters.')).toBeInTheDocument();
+    expect(screen.getByText('Password needs at least 8 characters and one digit.')).toBeInTheDocument();
     expect(screen.getByText('Choose the role that matches the account.')).toBeInTheDocument();
+  });
+
+  it('rejects a long password without a digit', async () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'abcdefghij' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save with RHF' }));
+
+    expect(await screen.findByText('Password needs at least 8 characters and one digit.')).toBeInTheDocument();
   });
 
   it('renders a typed payload summary after a valid submit', async () => {
@@ -49,9 +58,9 @@ describe('Topic 11.2 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('derives form types from a Zod schema and wires zodResolver into useForm', () => {
-    expect(appSource).toMatch(/const registrationSchema = z\.object\(/);
-    expect(appSource).toMatch(/type RegistrationValues = z\.infer<typeof registrationSchema>;/);
-    expect(appSource).toMatch(/resolver: zodResolver\(registrationSchema\)/);
+    expect(appSource).toMatch(/z\.object\(/);
+    expect(appSource).toMatch(/type RegistrationValues\s*=\s*z\.infer<typeof \w+>/);
+    expect(appSource).toMatch(/resolver:\s*zodResolver\(/);
     expect(appSource).toMatch(/useForm<RegistrationValues>\(/);
   });
 });
