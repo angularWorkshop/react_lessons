@@ -32,17 +32,25 @@ describe('Topic 13.1 runtime', () => {
 
     expect(screen.getByText('Computed results: 1')).toBeInTheDocument();
   });
+
+  it('tracks the correct dependencies for the expensive computation', () => {
+    render(<App />);
+
+    fireEvent.change(screen.getByRole('textbox', { name: 'Search catalog' }), {
+      target: { value: 'testing' },
+    });
+    expect(screen.getByText('Computed results: 2')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Sort: title' }));
+    expect(screen.getByText('Computed results: 3')).toBeInTheDocument();
+    expect(screen.getByText('Visible items: 2500')).toBeInTheDocument();
+  });
 });
 
 describe('Topic 13.1 source checks', () => {
   const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
 
   it('memoizes the filtered catalog with useMemo', () => {
-    expect(appSource).toMatch(/import \{ useMemo, useRef, useState, type ReactElement \} from 'react';/);
-    expect(appSource).toMatch(/const visibleProducts = useMemo\(\(\) => \{/);
-  });
-
-  it('tracks the correct dependencies for the expensive computation', () => {
-    expect(appSource).toMatch(/\}, \[query, sortOrder\]\);/);
+    expect(appSource).toMatch(/const visibleProducts\s*=\s*(React\.)?useMemo\(/);
   });
 });
