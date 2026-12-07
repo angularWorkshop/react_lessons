@@ -26,6 +26,19 @@ describe('Topic 7.1 runtime', () => {
 
     expect(document.title).toBe('EduTec React');
   });
+
+  it('restores the original title after several updates', () => {
+    document.title = 'EduTec React';
+
+    const { unmount } = render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Increase' }));
+    expect(document.title).toBe('Clicks: 5');
+
+    unmount();
+
+    expect(document.title).toBe('EduTec React');
+  });
 });
 
 describe('Topic 7.1 source checks', () => {
@@ -36,10 +49,5 @@ describe('Topic 7.1 source checks', () => {
 
   it('extracts the effect into useDocumentTitle(title: string)', () => {
     expect(hookSource).toMatch(/export function useDocumentTitle\(title: string\)/);
-  });
-
-  it('stores and restores the previous title in cleanup', () => {
-    expect(hookSource).toMatch(/const previousTitle = document\.title/);
-    expect(hookSource).toMatch(/return \(\) => \{\s*document\.title = previousTitle;/s);
   });
 });
