@@ -18,8 +18,13 @@ describe('Topic 32.1 — Button with CVA', () => {
   it('shows all required variants and sizes in the showcase', () => {
     render(<App />);
 
-    expect(screen.getByRole('button', { name: 'Danger' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Large' })).toBeInTheDocument();
+    const primary = screen.getByRole('button', { name: 'Primary' });
+    const danger = screen.getByRole('button', { name: 'Danger' });
+    const large = screen.getByRole('button', { name: 'Large' });
+
+    // the new variant and size add their own classes, not the defaults
+    expect(danger.className).not.toBe(primary.className);
+    expect(large.className).not.toBe(primary.className);
   });
 
   it('allows custom className to override the default button background', () => {
