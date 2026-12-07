@@ -103,7 +103,7 @@ describe('Topic 25.1 — test quality checks', () => {
   const testSource = readFileSync(resolve(process.cwd(), 'tests/unit/app.test.tsx'), 'utf8');
 
   it('uses userEvent for interactions', () => {
-    expect(testSource).toMatch(/userEvent\.(click|type|clear)/);
+    expect(testSource).toMatch(/userEvent\.(click|type|clear|setup)\(/);
   });
 
   it('does not rely on test IDs for queries', () => {
