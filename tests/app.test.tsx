@@ -1,12 +1,12 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { createMemoryRouter, RouterProvider, type ActionFunction } from 'react-router-dom';
 import { Feedback } from '../src/pages/feedback';
 import { feedbackAction } from '../src/actions/feedback-action';
 
-function renderFeedbackPage() {
+function renderFeedbackPage(action: ActionFunction = feedbackAction) {
   const router = createMemoryRouter(
-    [{ path: '/feedback', element: <Feedback />, action: feedbackAction }],
+    [{ path: '/feedback', element: <Feedback />, action }],
     { initialEntries: ['/feedback'] },
   );
   return render(<RouterProvider router={router} />);
@@ -41,6 +41,20 @@ describe('Feedback Form', () => {
     renderFeedbackPage();
 
     await user.type(screen.getByLabelText(/name/i), 'A');
+    await user.click(screen.getByRole('button', { name: /send feedback/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Name must be at least 2 characters')).toBeInTheDocument();
+    });
+  });
+
+  it('does not accept a name made of spaces', async () => {
+    const user = userEvent.setup();
+    renderFeedbackPage();
+
+    await user.type(screen.getByLabelText(/name/i), '   ');
+    await user.type(screen.getByLabelText(/email/i), 'john@test.com');
+    await user.type(screen.getByLabelText(/message/i), 'This is a great feedback message');
     await user.click(screen.getByRole('button', { name: /send feedback/i }));
 
     await waitFor(() => {
@@ -91,7 +105,16 @@ describe('Feedback Form', () => {
 
   it('submit button shows Sending... during submission', async () => {
     const user = userEvent.setup();
-    renderFeedbackPage();
+
+    // hold the action until the pending state has been checked
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    renderFeedbackPage(async (args) => {
+      await gate;
+      return feedbackAction(args);
+    });
 
     await user.type(screen.getByLabelText(/name/i), 'John Doe');
     await user.type(screen.getByLabelText(/email/i), 'john@test.com');
@@ -99,7 +122,13 @@ describe('Feedback Form', () => {
     await user.click(screen.getByRole('button', { name: /send feedback/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /sending/i })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /sending/i })).toBeDisabled();
+    });
+
+    release();
+
+    await waitFor(() => {
+      expect(screen.getByText('Thank you for your feedback!')).toBeInTheDocument();
     });
   });
 });
