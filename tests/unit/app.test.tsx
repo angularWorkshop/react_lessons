@@ -25,6 +25,19 @@ describe('Topic 32.2 — Tailwind UI Kit with CVA', () => {
     expect(screen.getByRole('heading', { name: 'Highlight card' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Danger alert' })).toBeInTheDocument();
   });
+
+  it('keeps the visual variants after moving to cva', () => {
+    render(<App />);
+
+    expect(screen.getByLabelText('Workspace name').className).toContain('border-white/10');
+    expect(screen.getByLabelText('Contact email').className).toContain('border-rose-400/50');
+    expect(screen.getByRole('heading', { name: 'Highlight card' }).closest('article')?.className).toContain(
+      'bg-cyan-400/10',
+    );
+    expect(screen.getByRole('heading', { name: 'Danger alert' }).parentElement?.className).toContain(
+      'bg-rose-500/10',
+    );
+  });
 });
 
 describe('Topic 32.2 — source checks', () => {
@@ -58,6 +71,15 @@ describe('Topic 32.2 — source checks', () => {
   it('Alert uses cva', () => {
     expect(alertSource).toMatch(/cva\(/);
     expect(alertSource).toMatch(/VariantProps/);
+  });
+
+  it('Input, Card and Alert no longer pick class strings with a ternary', () => {
+    // e.g. invalid ? 'border-rose-400/50 ...' : 'border-white/10 ...'
+    const classTernary = /\?\s*['"`][^'"`]*\b(?:border|bg|text)-[^'"`]*['"`]\s*:/;
+
+    expect(inputSource).not.toMatch(classTernary);
+    expect(cardSource).not.toMatch(classTernary);
+    expect(alertSource).not.toMatch(classTernary);
   });
 
   it('cn() combines clsx and twMerge', () => {
