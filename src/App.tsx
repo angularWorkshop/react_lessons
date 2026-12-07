@@ -38,6 +38,12 @@ const ACTIVITY_ITEMS: ActivityItem[] = [
 
 const renderCountMap = new Map<string, number>();
 
+// Tests call this before each run: the counters live in the module and would
+// otherwise carry over from one test to the next.
+export function resetRenderCounts(): void {
+  renderCountMap.clear();
+}
+
 function nextRenderCount(componentName: string): number {
   const nextValue = (renderCountMap.get(componentName) ?? 0) + 1;
   renderCountMap.set(componentName, nextValue);
