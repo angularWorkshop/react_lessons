@@ -12,6 +12,7 @@ export function Card({ title, children, elevated = false }: CardProps): ReactEle
   // TODO: use CSS Modules for className
   // - if elevated is true, use styles.elevated (which composes from styles.card)
   // - if elevated is false, use styles.card
+  // - style the title and the text with the header and body classes from the module
 
   return (
     <div>
