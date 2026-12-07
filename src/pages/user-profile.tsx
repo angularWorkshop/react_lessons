@@ -9,10 +9,6 @@ interface ProfileState {
 }
 
 export function UserProfilePage(): ReactElement {
-  // TODO: read state from useLocation()
-  // TODO: cast location.state to ProfileState (or check it properly)
-  // TODO: if state is null/undefined, show "Select a user" fallback with link to /users
-
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as ProfileState | null;
