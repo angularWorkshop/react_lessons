@@ -12,7 +12,7 @@ export function App(): ReactElement {
         <p className="eyebrow">Topic 8.1</p>
         <h1>Autofocus search input</h1>
         <p className="description">
-          Forward a typed ref to the native input so the parent can manage focus.
+          Pass a ref prop down to the native input so the parent can manage focus.
         </p>
 
         <div className="search-panel">

@@ -17,6 +17,8 @@ describe('Topic 8.1 runtime', () => {
     render(<App />);
 
     const input = screen.getByRole('textbox', { name: 'Search lessons' });
+    expect(document.activeElement).not.toBe(input);
+
     fireEvent.click(screen.getByRole('button', { name: 'Focus input' }));
 
     expect(document.activeElement).toBe(input);
@@ -27,11 +29,15 @@ describe('Topic 8.1 source checks', () => {
   const searchInputSource = readFileSync(
     resolve(process.cwd(), 'src/components/SearchInput.tsx'),
     'utf8',
-  );
+  ).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 
-  it('types the component with forwardRef<HTMLInputElement, SearchInputProps>', () => {
+  it('receives ref as a regular prop without forwardRef', () => {
+    expect(searchInputSource).not.toMatch(/\bforwardRef\b/);
+  });
+
+  it('declares an optional ref prop typed for HTMLInputElement', () => {
     expect(searchInputSource).toMatch(
-      /forwardRef<HTMLInputElement,\s*SearchInputProps>/,
+      /\bref\?\s*:\s*(?:React\.)?Ref(?:Object)?<HTMLInputElement(?:\s*\|\s*null)?>/,
     );
   });
 });

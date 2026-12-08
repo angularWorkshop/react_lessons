@@ -4,19 +4,19 @@ Completed solution for the EduTec React course exercise.
 
 ## Goal
 
-Forward an input ref through a reusable search component.
+Pass an input ref through a reusable search component as a regular prop (React 19).
 
 ## Requirements
 
 - create a `SearchInput` component for the textbox UI
 - focus the input from the parent by clicking a button
-- type the ref as `React.forwardRef<HTMLInputElement, Props>`
+- accept `ref?: Ref<HTMLInputElement>` as a regular prop, without `forwardRef`
 - keep the input fully controlled by React state
 
 ## Solution highlights
 
-- `SearchInput` is typed with `forwardRef<HTMLInputElement, SearchInputProps>`
-- the forwarded ref points to the native input element
+- `SearchInputProps` declares `ref?: Ref<HTMLInputElement>`
+- the `ref` prop is passed to the native input element
 - the parent focuses the field with `inputRef.current?.focus()`
 
 ## Scripts
