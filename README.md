@@ -17,7 +17,7 @@ Keep a large search UI responsive by moving the expensive list update into a tra
 
 - the input value stays urgent while the list update runs inside a transition
 - `isPending` exposes transition progress to the UI
-- search logic stays typed and reusable while the render path becomes more responsive
+- the slow `SearchResults` list is wrapped in `memo`, so the urgent render skips it and only the transition render pays for 200 slow cards
 
 ## Scripts
 
