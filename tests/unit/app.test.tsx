@@ -1,9 +1,20 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import type { ComponentType } from 'react';
 
 import { App } from '../../src/App';
+
+// Loads whatever component files exist, so the test file still runs before they are created.
+const componentModules = import.meta.glob<Record<string, unknown>>(
+  '../../src/components/*.tsx',
+  { eager: true },
+);
+
+function getComponentExport(name: string): unknown {
+  return componentModules[`../../src/components/${name}.tsx`]?.[name];
+}
 
 describe('Topic 3.1 runtime', () => {
   it('renders the UI kit exercise shell', () => {
@@ -50,6 +61,38 @@ describe('Topic 3.1 source checks', () => {
     expect(existsSync(resolve(componentsDir, 'Avatar.tsx'))).toBe(true);
     expect(existsSync(resolve(componentsDir, 'Card.tsx'))).toBe(true);
     expect(existsSync(resolve(componentsDir, 'UserCard.tsx'))).toBe(true);
+  });
+
+  it('exports each component by name from its own file', () => {
+    for (const name of ['Button', 'Badge', 'Avatar', 'Card', 'UserCard']) {
+      expect(getComponentExport(name), `src/components/${name}.tsx exports ${name}`).toBeTypeOf(
+        'function',
+      );
+    }
+  });
+
+  it('renders the whole card from UserCard without props', () => {
+    const UserCard = getComponentExport('UserCard') as ComponentType | undefined;
+
+    expect(UserCard).toBeTypeOf('function');
+    render(UserCard ? <UserCard /> : <p />);
+
+    const card = screen.getByLabelText('User card preview');
+
+    expect(card).toHaveClass('user-card');
+    expect(within(card).getByRole('heading', { name: 'Jordan Lee' })).toBeInTheDocument();
+    expect(within(card).getByText('Active')).toHaveClass('badge', 'badge--active');
+    expect(within(card).getByRole('img', { name: 'Jordan Lee avatar' })).toHaveClass(
+      'avatar-image',
+    );
+    expect(within(card).getByRole('button', { name: 'Message' })).toHaveClass(
+      'button',
+      'button--primary',
+    );
+    expect(within(card).getByRole('button', { name: 'Follow' })).toHaveClass(
+      'button',
+      'button--secondary',
+    );
   });
 
   it('builds UserCard from the primitives', () => {
