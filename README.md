@@ -15,9 +15,9 @@ Keep a large search UI responsive by moving the expensive list update into a tra
 
 ## What is incomplete
 
-- the search query still updates synchronously
+- `src/SearchResults.tsx` renders up to 200 deliberately slow cards (about 1 ms each)
+- `App` still updates the search query synchronously, so the input waits for the whole list
 - the component does not show a pending state yet
-- the implementation does not distinguish urgent input updates from low-priority list work
 
 ## Scripts
 
