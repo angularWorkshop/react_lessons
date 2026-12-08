@@ -2,8 +2,48 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { render, screen } from '@testing-library/react';
+import type { ComponentType } from 'react';
+import * as React from 'react';
+import * as jsxRuntime from 'react/jsx-runtime';
+import ts from 'typescript';
 
 import { App } from '../../src/App';
+
+// Compiles src/components/ProfileCard.tsx in memory with isOnline switched to false
+// and returns the resulting component. The file on disk is not touched.
+function loadOfflineProfileCard(source: string): ComponentType | null {
+  const isOnlineDeclaration = /\b((?:const|let)\s+isOnline(?:\s*:\s*boolean)?\s*=\s*)true\b/;
+
+  if (!isOnlineDeclaration.test(source)) {
+    return null;
+  }
+
+  const offlineSource = source.replace(isOnlineDeclaration, '$1false');
+  const { outputText } = ts.transpileModule(offlineSource, {
+    compilerOptions: {
+      jsx: ts.JsxEmit.ReactJSX,
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  });
+  const modules: Record<string, unknown> = { react: React, 'react/jsx-runtime': jsxRuntime };
+  const requireModule = (name: string): unknown => {
+    if (!(name in modules)) {
+      throw new Error(`ProfileCard.tsx imports ${name}; the offline check supports only react`);
+    }
+
+    return modules[name];
+  };
+  const moduleObject: { exports: Record<string, unknown> } = { exports: {} };
+
+  new Function('require', 'module', 'exports', outputText)(
+    requireModule,
+    moduleObject,
+    moduleObject.exports,
+  );
+
+  return (moduleObject.exports.ProfileCard as ComponentType | undefined) ?? null;
+}
 
 describe('Topic 2.2 runtime', () => {
   it('renders the profile heading and the card copy', () => {
@@ -37,6 +77,19 @@ describe('Topic 2.2 source checks', () => {
     expect(profileCardSource).toMatch(
       /statusStyle\s*:\s*(React\.)?CSSProperties|satisfies\s+(React\.)?CSSProperties/,
     );
+  });
+
+  it('derives the status label and color from isOnline', () => {
+    const OfflineProfileCard = loadOfflineProfileCard(profileCardSource);
+
+    expect(OfflineProfileCard).not.toBeNull();
+    render(OfflineProfileCard ? <OfflineProfileCard /> : <p />);
+
+    const status = screen.getByText('offline');
+
+    expect(screen.queryByText('online')).not.toBeInTheDocument();
+    expect(status.style.color).not.toBe('');
+    expect(status).not.toHaveStyle({ color: 'rgb(22, 163, 74)' });
   });
 
   it('keeps presentation strings out of the returned JSX', () => {
